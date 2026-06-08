@@ -6,7 +6,7 @@ import {
   SurfaceCard,
 } from "../components/mobile-ui";
 
-const muscleVolume = [
+const muscleSets = [
   ["Quadríceps", "34%", "w-[34%]", "#2f7bff"],
   ["Costas", "27%", "w-[27%]", "#35bd91"],
   ["Peito", "22%", "w-[22%]", "#c77dff"],
@@ -48,22 +48,22 @@ export default function Stats() {
           <SurfaceCard className="px-4 py-4">
             <div className="flex items-center gap-2 text-[#aeb6c7]">
               <AppIcon className="h-4 w-4" name="trend" />
-              <MiniLabel>Volume</MiniLabel>
+              <MiniLabel>Séries válidas</MiniLabel>
             </div>
             <p className="mt-2 text-[34px] font-black leading-none tracking-[-0.05em]">
-              42<span className="text-[15px] text-[#aeb6c7]"> ton</span>
+              72<span className="text-[15px] text-[#aeb6c7]"> séries</span>
             </p>
           </SurfaceCard>
         </section>
 
         <SurfaceCard className="mt-5 overflow-hidden bg-[#08090c] px-3 py-4">
           <div className="mb-3 flex items-center justify-between px-1">
-            <h2 className="text-[18px] font-black">Volume Semanal</h2>
+            <h2 className="text-[18px] font-black">Séries válidas semanais</h2>
             <span className="text-xs font-black text-[#35bd91]">+12%</span>
           </div>
 
           <svg
-            aria-label="Gráfico mockado de volume semanal"
+            aria-label="Gráfico mockado de séries válidas semanais"
             className="h-[160px] w-full"
             role="img"
             viewBox="0 0 320 160"
@@ -101,11 +101,11 @@ export default function Stats() {
 
         <section className="mt-6">
           <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
-            Volume por Grupo
+            Séries por grupo
           </h2>
           <SurfaceCard className="mt-4 px-4 py-4">
             <div className="space-y-4">
-              {muscleVolume.map(([name, value, widthClass, color]) => (
+              {muscleSets.map(([name, value, widthClass, color]) => (
                 <div key={name}>
                   <div className="mb-2 flex justify-between text-sm">
                     <span className="font-black">{name}</span>

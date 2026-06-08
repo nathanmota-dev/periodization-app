@@ -6,10 +6,18 @@ import {
   SurfaceCard,
 } from "../../components/mobile-ui";
 
-const exerciseBlocks = [
+type ExerciseBlock = {
+  name: string;
+  validSets: string;
+  highlight?: boolean;
+  log?: string;
+  sets: Array<[string, string, string]>;
+};
+
+const exerciseBlocks: ExerciseBlock[] = [
   {
     name: "Hack Squat",
-    volume: "2,250 kg",
+    validSets: "2 séries válidas",
     sets: [
       ["F", "70", "10"],
       ["T", "120", "8"],
@@ -18,8 +26,9 @@ const exerciseBlocks = [
   },
   {
     name: "Mesa Flexora",
-    volume: "1,780 kg",
+    validSets: "2 séries válidas",
     highlight: true,
+    log: "Top set subiu para 80 kg x 6, mas a última rep perdeu amplitude. Repetir a carga e fechar reps limpas antes de progredir.",
     sets: [
       ["W", "30", "15"],
       ["F", "50", "10"],
@@ -29,7 +38,7 @@ const exerciseBlocks = [
   },
   {
     name: "Cadeira Extensora",
-    volume: "1,320 kg",
+    validSets: "3 séries válidas",
     sets: [
       ["N", "55", "15"],
       ["N", "60", "12"],
@@ -63,14 +72,14 @@ export default function SessionDetail() {
               Lower A
             </h1>
             <p className="text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
-              Hoje • 68 min • 22 séries
+              Hoje • 68 min • 18 séries válidas
             </p>
           </div>
         </header>
 
         <section className="mt-5 grid grid-cols-3 gap-2">
           {[
-            ["10.1t", "Volume"],
+            ["18", "Séries válidas"],
             ["2", "PRs"],
             ["6", "Exercícios"],
           ].map(([value, label]) => (
@@ -98,7 +107,7 @@ export default function SessionDetail() {
                 <div>
                   <h2 className="text-[17px] font-black">{exercise.name}</h2>
                   <p className="mt-1 text-[12px] text-[#aeb6c7]">
-                    Volume: {exercise.volume}
+                    {exercise.validSets}
                   </p>
                 </div>
                 {exercise.highlight ? (
@@ -112,6 +121,17 @@ export default function SessionDetail() {
                   <AppIcon className="h-5 w-5 text-[#aeb6c7]" name="dumbbell" />
                 )}
               </div>
+
+              {exercise.log && (
+                <div className="border-b border-[#24262d] bg-[#10131a] px-4 py-3">
+                  <p className="text-[11px] font-black uppercase tracking-wide text-[#7f9bd2]">
+                    Log do exercício
+                  </p>
+                  <p className="mt-1 text-[13px] leading-5 text-[#d9deea]">
+                    {exercise.log}
+                  </p>
+                </div>
+              )}
 
               <div className="grid grid-cols-[44px_1fr_1fr_44px] px-4 py-2 text-center text-[11px] font-black uppercase tracking-wide text-[#aeb6c7]">
                 <span>Tipo</span>

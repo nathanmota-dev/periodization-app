@@ -7,10 +7,10 @@ import {
 } from "../../components/mobile-ui";
 
 const exercises = [
-  ["Hack Squat", "3 séries", "2,250 kg", "1 PR"],
-  ["Leg Press 45°", "3 séries", "4,800 kg", ""],
-  ["Mesa Flexora", "4 séries", "1,780 kg", "PR"],
-  ["Cadeira Extensora", "3 séries", "1,320 kg", ""],
+  ["Hack Squat", "3 séries feitas", "2 válidas", "1 PR"],
+  ["Leg Press 45°", "3 séries feitas", "3 válidas", ""],
+  ["Mesa Flexora", "4 séries feitas", "2 válidas", "PR"],
+  ["Cadeira Extensora", "3 séries feitas", "3 válidas", ""],
 ];
 
 export default function TrainingSummary() {
@@ -31,7 +31,7 @@ export default function TrainingSummary() {
 
         <section className="mt-6 grid grid-cols-3 gap-2">
           {[
-            ["10.1t", "Volume"],
+            ["18", "Séries válidas"],
             ["68", "Min"],
             ["22", "Séries"],
           ].map(([value, label]) => (
@@ -60,7 +60,7 @@ export default function TrainingSummary() {
           </h2>
 
           <div className="mt-4 space-y-3">
-            {exercises.map(([name, sets, volume, pr]) => (
+            {exercises.map(([name, sets, validSets, pr]) => (
               <SurfaceCard
                 className="flex items-center justify-between px-4 py-3"
                 key={name}
@@ -76,7 +76,7 @@ export default function TrainingSummary() {
                     </span>
                   )}
                   <p className="mt-1 font-mono text-[14px] font-black">
-                    {volume}
+                    {validSets}
                   </p>
                 </div>
               </SurfaceCard>

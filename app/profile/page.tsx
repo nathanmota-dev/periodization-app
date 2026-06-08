@@ -9,7 +9,6 @@ const settings = [
   ["Unidade de carga", "Kg"],
   ["Tema", "Escuro"],
   ["Descanso padrão", "90 segundos"],
-  ["Tipo de conta", "User"],
 ];
 
 export default function Profile() {
@@ -24,15 +23,12 @@ export default function Profile() {
             Nathan Atleta
           </h1>
           <p className="mt-1 text-sm text-[#aeb6c7]">nathan@periodizacao.app</p>
-          <span className="mt-3 inline-flex rounded bg-[#063528] px-3 py-1 text-xs font-black uppercase text-[#35bd91]">
-            Plano demo
-          </span>
         </header>
 
         <section className="mt-6 grid grid-cols-3 gap-2">
           {[
             ["18", "Treinos"],
-            ["156t", "Volume"],
+            ["286", "Séries válidas"],
             ["14", "PRs"],
           ].map(([value, label]) => (
             <SurfaceCard className="px-3 py-4 text-center" key={label}>
@@ -52,7 +48,7 @@ export default function Profile() {
               <MiniLabel className="text-[#2f7bff]">Relatório</MiniLabel>
               <h2 className="mt-1 text-[18px] font-black">Estatísticas</h2>
               <p className="mt-1 text-sm text-[#aeb6c7]">
-                Frequência, volume semanal e PRs.
+                Frequência, séries válidas e PRs.
               </p>
             </div>
             <Link

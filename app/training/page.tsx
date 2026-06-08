@@ -46,6 +46,9 @@ const setRows = [
   },
 ];
 
+const previousExerciseLog =
+  "60 kg x 8 saiu com a amplitude curta nas duas últimas reps. Repetir a carga e melhorar o controle antes de buscar 9 reps.";
+
 export default function Training() {
   return (
     <MobileShell activeNav="workouts">
@@ -78,6 +81,14 @@ export default function Training() {
               Última vez:{" "}
               <span className="font-black text-white">60 kg × 8</span>
             </p>
+            <div className="mt-3 rounded-md border border-[#2a2c33] bg-[#101116] px-3 py-2">
+              <p className="text-[11px] font-black uppercase tracking-wide text-[#7f9bd2]">
+                Log anterior
+              </p>
+              <p className="mt-1 text-[13px] leading-5 text-[#d9deea]">
+                {previousExerciseLog}
+              </p>
+            </div>
           </div>
 
           <Link
@@ -160,6 +171,26 @@ export default function Training() {
           <AppIcon className="h-4 w-4" name="plus" />
           Adicionar Série
         </button>
+
+        <section className="mt-4">
+          <div className="mb-2 flex items-center justify-between">
+            <label
+              className="text-[12px] font-black uppercase tracking-wide text-[#d9deea]"
+              htmlFor="exercise-log"
+            >
+              Log do exercício
+            </label>
+            <span className="text-[11px] font-black uppercase tracking-wide text-[#747b8c]">
+              Opcional
+            </span>
+          </div>
+          <textarea
+            className="min-h-28 w-full resize-none rounded-md border border-[#30323a] bg-[#0b0c10] px-3 py-3 text-[15px] leading-5 text-white outline-none placeholder:text-[#6f7584] focus:border-white"
+            id="exercise-log"
+            placeholder="Ex.: manter 60 kg e melhorar amplitude antes de tentar mais reps."
+            rows={4}
+          />
+        </section>
       </div>
 
       <div className="fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 shadow-[0_-24px_42px_rgba(49,196,141,0.16)]">

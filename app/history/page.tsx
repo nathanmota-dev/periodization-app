@@ -12,7 +12,7 @@ const sessions = [
     name: "Lower A",
     date: "Hoje",
     focus: "Quadríceps",
-    volume: "10,150 kg",
+    validSets: "18 séries",
     duration: "68 min",
     pr: "2 PR",
   },
@@ -20,7 +20,7 @@ const sessions = [
     name: "Upper A",
     date: "Ontem",
     focus: "Peito & Costas",
-    volume: "8,200 kg",
+    validSets: "18 séries",
     duration: "62 min",
     pr: "2 PR",
   },
@@ -28,7 +28,7 @@ const sessions = [
     name: "Lower B",
     date: "Qua, 12 Out",
     focus: "Posterior & Glúteo",
-    volume: "10,150 kg",
+    validSets: "20 séries",
     duration: "64 min",
     pr: "1 PR",
   },
@@ -36,7 +36,7 @@ const sessions = [
     name: "Push",
     date: "Seg, 10 Out",
     focus: "Ombros & Tríceps",
-    volume: "7,850 kg",
+    validSets: "16 séries",
     duration: "55 min",
     pr: "3 PR",
   },
@@ -67,7 +67,7 @@ export default function History() {
         <section className="mt-5 grid grid-cols-3 gap-2">
           {[
             ["4", "Semana"],
-            ["42t", "Volume"],
+            ["72", "Séries válidas"],
             ["6", "PRs"],
           ].map(([value, label]) => (
             <SurfaceCard className="px-3 py-4 text-center" key={label}>
@@ -118,7 +118,7 @@ export default function History() {
 
                   <div className="text-right">
                     <p className="font-mono text-[14px] font-black">
-                      {session.volume}
+                      {session.validSets}
                     </p>
                     <p className="mt-1 text-[12px] text-[#aeb6c7]">
                       {session.date}

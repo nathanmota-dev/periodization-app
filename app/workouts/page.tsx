@@ -13,7 +13,7 @@ const templates = [
     focus: "Foco em Quadríceps",
     exercises: "6 exercícios",
     duration: "65 min",
-    volume: "12,450 kg",
+    validSets: "18 séries",
     accent: "border-l-[#2f7bff]",
   },
   {
@@ -21,7 +21,7 @@ const templates = [
     focus: "Peito & Costas",
     exercises: "7 exercícios",
     duration: "70 min",
-    volume: "8,200 kg",
+    validSets: "18 séries",
     accent: "border-l-[#35bd91]",
   },
   {
@@ -29,7 +29,7 @@ const templates = [
     focus: "Posterior & Glúteo",
     exercises: "6 exercícios",
     duration: "62 min",
-    volume: "10,150 kg",
+    validSets: "20 séries",
     accent: "border-l-[#c77dff]",
   },
   {
@@ -37,7 +37,7 @@ const templates = [
     focus: "Ombros, Peito & Tríceps",
     exercises: "5 exercícios",
     duration: "55 min",
-    volume: "7,850 kg",
+    validSets: "16 séries",
     accent: "border-l-[#2f7bff]",
   },
 ];
@@ -82,23 +82,11 @@ export default function Workouts() {
           </div>
         </SurfaceCard>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {["Todos", "Lower", "Upper", "Push", "Pull"].map((filter, index) => (
-            <button
-              className={cn(
-                "h-9 rounded-full px-5 text-[14px] font-black",
-                index === 0
-                  ? "bg-white text-[#07080b]"
-                  : "bg-[#24262d] text-[#b8bfce]",
-              )}
-              key={filter}
-            >
-              {filter}
-            </button>
-          ))}
+        <div className="flex justify-center my-5">
+          <hr className="text-zinc-300 p-2" />
         </div>
 
-        <section className="mt-5 space-y-3">
+        <section >
           {templates.map((template) => (
             <Link href="/workouts/lower-a" key={template.name}>
               <SurfaceCard
@@ -123,7 +111,7 @@ export default function Workouts() {
                   {[
                     ["Exercícios", template.exercises],
                     ["Duração", template.duration],
-                    ["Últ. volume", template.volume],
+                    ["Últ. séries", template.validSets],
                   ].map(([label, value]) => (
                     <div className="rounded-lg bg-[#111216] px-2 py-2" key={label}>
                       <p className="text-[10px] text-[#8f98aa]">{label}</p>

@@ -10,21 +10,21 @@ const recentWorkouts = [
   {
     name: "Upper A",
     focus: "Peito & Costas",
-    volume: "8,200 kg",
+    validSets: "18 séries",
     date: "Ontem",
     pr: "2 PR",
   },
   {
     name: "Lower B",
     focus: "Posterior & Glúteo",
-    volume: "10,150 kg",
+    validSets: "20 séries",
     date: "Qua, 12 Out",
     pr: "1PR",
   },
   {
     name: "Push",
     focus: "Ombros & Tríceps",
-    volume: "7,850 kg",
+    validSets: "16 séries",
     date: "Seg, 10 Out",
     pr: "3 PR",
   },
@@ -66,9 +66,11 @@ export default function Dashboard() {
 
             <div className="mt-5 flex items-center gap-4">
               <div>
-                <p className="text-[12px] text-[#9aa3b5]">Último volume</p>
+                <p className="text-[12px] text-[#9aa3b5]">
+                  Últimas séries válidas
+                </p>
                 <p className="mt-0.5 text-[15px] font-black tracking-wide">
-                  12,450 kg
+                  18 séries
                 </p>
               </div>
 
@@ -111,14 +113,14 @@ export default function Dashboard() {
           <SurfaceCard className="px-4 py-4">
             <div className="flex items-center gap-2 text-[#aeb6c7]">
               <AppIcon className="h-4 w-4" name="trend" />
-              <MiniLabel>Volume</MiniLabel>
+              <MiniLabel>Séries válidas</MiniLabel>
             </div>
             <div className="mt-2 flex items-end gap-1">
               <span className="text-[34px] font-black leading-none tracking-[-0.05em]">
-                42
+                72
               </span>
               <span className="pb-1 text-[14px] font-bold text-[#b6bdcb]">
-                ton
+                séries
               </span>
             </div>
           </SurfaceCard>
@@ -158,7 +160,7 @@ export default function Dashboard() {
 
                   <div className="text-right">
                     <p className="font-mono text-[14px] font-black tracking-wide">
-                      {workout.volume}
+                      {workout.validSets}
                     </p>
                     <p className="mt-2 text-[12px] text-[#b8bfce]">
                       {workout.date}

@@ -6,13 +6,23 @@ import {
   SurfaceCard,
 } from "../components/mobile-ui";
 
-const history = [
+type ProgressHistoryItem = {
+  date: string;
+  sets: string;
+  label: string;
+  weight: string;
+  pr: boolean;
+  log?: string;
+};
+
+const history: ProgressHistoryItem[] = [
   {
     date: "Hoje",
     sets: "4 séries",
     label: "TOP SET",
     weight: "80 kg × 6",
     pr: true,
+    log: "Top set subiu, mas a última rep perdeu amplitude. Repetir carga e fechar reps limpas antes de progredir.",
   },
   {
     date: "22 Out",
@@ -20,6 +30,7 @@ const history = [
     label: "TOP SET",
     weight: "80 kg × 5",
     pr: false,
+    log: "Execução estável. Subir para 6 reps mantendo pausa curta no alongamento.",
   },
   {
     date: "15 Out",
@@ -191,37 +202,52 @@ export default function Progress() {
           <div className="mt-4 space-y-3">
             {history.map((item) => (
               <SurfaceCard
-                className="flex items-center justify-between px-3 py-3"
+                className="px-3 py-3"
                 key={item.date}
               >
-                <div className="flex items-center gap-3">
-                  <div className="grid h-[52px] w-[52px] place-items-center rounded bg-[#26272d] text-center text-[#d9dde8]">
-                    <AppIcon className="mx-auto h-4 w-4" name="calendar" />
-                    <span className="text-[10px] font-black">{item.date}</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-[52px] w-[52px] place-items-center rounded bg-[#26272d] text-center text-[#d9dde8]">
+                      <AppIcon className="mx-auto h-4 w-4" name="calendar" />
+                      <span className="text-[10px] font-black">
+                        {item.date}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-[16px] font-black leading-5">
+                        {item.date}
+                      </h3>
+                      <p className="text-[13px] text-[#b8bfce]">{item.sets}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-[16px] font-black leading-5">
-                      {item.date}
-                    </h3>
-                    <p className="text-[13px] text-[#b8bfce]">{item.sets}</p>
+
+                  <div className="text-right">
+                    <p className="text-[10px] font-black uppercase text-[#b8bfce]">
+                      {item.label}
+                    </p>
+                    <div className="mt-2 flex items-center justify-end gap-2">
+                      {item.pr && (
+                        <span className="rounded bg-[#35124c] px-2 py-1 text-[10px] font-black text-[#c77dff]">
+                          PR
+                        </span>
+                      )}
+                      <span className="font-mono text-[15px] font-black tracking-wide">
+                        {item.weight}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <p className="text-[10px] font-black uppercase text-[#b8bfce]">
-                    {item.label}
-                  </p>
-                  <div className="mt-2 flex items-center justify-end gap-2">
-                    {item.pr && (
-                      <span className="rounded bg-[#35124c] px-2 py-1 text-[10px] font-black text-[#c77dff]">
-                        PR
-                      </span>
-                    )}
-                    <span className="font-mono text-[15px] font-black tracking-wide">
-                      {item.weight}
-                    </span>
+                {item.log && (
+                  <div className="mt-3 border-t border-[#24262d] pt-3">
+                    <p className="text-[11px] font-black uppercase tracking-wide text-[#7f9bd2]">
+                      Log
+                    </p>
+                    <p className="mt-1 text-[13px] leading-5 text-[#d9deea]">
+                      {item.log}
+                    </p>
                   </div>
-                </div>
+                )}
               </SurfaceCard>
             ))}
           </div>
