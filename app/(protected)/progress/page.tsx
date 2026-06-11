@@ -4,7 +4,7 @@ import {
   MiniLabel,
   MobileShell,
   SurfaceCard,
-} from "../components/mobile-ui";
+} from "@/app/components/mobile-ui";
 
 type ProgressHistoryItem = {
   date: string;

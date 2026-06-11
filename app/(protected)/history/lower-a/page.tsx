@@ -4,7 +4,7 @@ import {
   cn,
   MobileShell,
   SurfaceCard,
-} from "../../components/mobile-ui";
+} from "@/app/components/mobile-ui";
 
 type ExerciseBlock = {
   name: string;

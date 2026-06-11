@@ -4,7 +4,7 @@ import {
   MiniLabel,
   MobileShell,
   SurfaceCard,
-} from "../../components/mobile-ui";
+} from "@/app/components/mobile-ui";
 
 const exercises = [
   ["Hack Squat", "3 séries feitas", "2 válidas", "1 PR"],

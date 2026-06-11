@@ -1,4 +1,8 @@
-import Link from "next/link";
+"use client";
+
+import { useState } from "react";
+import { signIn } from "next-auth/react";
+
 import { AppIcon, AuthShell, SurfaceCard } from "./mobile-ui";
 
 function GoogleIcon() {
@@ -25,6 +29,18 @@ function GoogleIcon() {
 }
 
 export function Login() {
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  async function handleSignIn() {
+    setIsSigningIn(true);
+
+    try {
+      await signIn("google", { callbackUrl: "/dashboard" });
+    } finally {
+      setIsSigningIn(false);
+    }
+  }
+
   return (
     <AuthShell>
       <div className="relative z-10 flex min-h-[calc(100dvh-56px)] flex-col">
@@ -51,16 +67,18 @@ export function Login() {
             Continue com sua conta Google
           </h2>
           <p className="mt-2 text-sm leading-5 text-[#aeb6c7]">
-            Mock visual: o botão leva direto para o dashboard.
+            Use sua conta para acessar treinos, histórico e preferências.
           </p>
 
-          <Link
-            className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-md bg-white px-4 text-[15px] font-bold text-[#1f1f1f] shadow-[0_12px_32px_rgba(255,255,255,0.08)]"
-            href="/dashboard"
+          <button
+            className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-md border border-[#d8dce5] bg-[#f8fafc] px-4 text-[15px] font-black text-[#101216] shadow-[0_12px_32px_rgba(255,255,255,0.08)] transition active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+            disabled={isSigningIn}
+            onClick={handleSignIn}
+            type="button"
           >
             <GoogleIcon />
-            Continuar com Google
-          </Link>
+            {isSigningIn ? "Conectando..." : "Continuar com Google"}
+          </button>
         </SurfaceCard>
 
         <div className="mt-auto pb-1 pt-8 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#626b7d]">

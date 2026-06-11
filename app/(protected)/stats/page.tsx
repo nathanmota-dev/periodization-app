@@ -4,7 +4,7 @@ import {
   MiniLabel,
   MobileShell,
   SurfaceCard,
-} from "../components/mobile-ui";
+} from "@/app/components/mobile-ui";
 
 const muscleSets = [
   ["Quadríceps", "34%", "w-[34%]", "#2f7bff"],

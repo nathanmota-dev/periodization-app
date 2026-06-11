@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AppIcon, MobileShell, SurfaceCard } from "../../components/mobile-ui";
+import { AppIcon, MobileShell, SurfaceCard } from "@/app/components/mobile-ui";
 
 const draftExercises = [
   ["Hack Squat", "3 séries", "6-10 reps"],

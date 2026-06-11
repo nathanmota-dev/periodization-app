@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
 import {
   AppIcon,
   MiniLabel,
   MobileShell,
   SurfaceCard,
-} from "../components/mobile-ui";
+} from "@/app/components/mobile-ui";
+import { getCurrentUser } from "@/lib/auth/session";
 
 const recentWorkouts = [
   {
@@ -30,13 +33,21 @@ const recentWorkouts = [
   },
 ];
 
-export default function Dashboard() {
+export default async function Dashboard() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/");
+  }
+
+  const firstName = user.name.split(" ")[0] || "Atleta";
+
   return (
     <MobileShell activeNav="dashboard">
       <div className="px-5 pb-28 pt-8">
         <header>
           <h1 className="text-[23px] font-black leading-7 tracking-[-0.05em] text-white">
-            Bom dia, Atleta
+            Bom dia, {firstName}
           </h1>
           <p className="mt-0.5 text-[15px] leading-5 text-[#aeb6c7]">
             Pronto para quebrar recordes?

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AppIcon, cn, MobileShell } from "../components/mobile-ui";
+import { AppIcon, cn, MobileShell } from "@/app/components/mobile-ui";
 
 const filters = ["Todos", "Peito", "Costas", "Ombros", "Bíceps"];
 
