@@ -1,22 +1,50 @@
 import { isValidElement, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { navigationMock, sessionMock } = vi.hoisted(() => ({
+const { headersMock, navigationMock } = vi.hoisted(() => ({
+  headersMock: {
+    headers: vi.fn(),
+  },
   navigationMock: {
     redirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`);
     }),
   },
-  sessionMock: {
-    getCurrentUser: vi.fn(),
-  },
 }));
+
+vi.mock("next/headers", () => headersMock);
 
 vi.mock("next/navigation", () => navigationMock);
 
-vi.mock("@/lib/auth/session", () => sessionMock);
-
 import Dashboard from "./page";
+
+const dashboardPayload = {
+  greetingName: "Ana",
+  todayWorkout: {
+    templateId: "template_1",
+    slug: "upper-a",
+    name: "Upper A",
+    focus: "Peito & Costas",
+    exerciseCount: 6,
+    lastValidSetCount: 18,
+    estimatedDurationMinutes: 65,
+  },
+  weekSummary: {
+    workoutsCompleted: 4,
+    targetWorkoutDays: 5,
+    validSets: 72,
+  },
+  recentWorkouts: [
+    {
+      sessionId: "session_1",
+      templateName: "Upper A",
+      focus: "Peito & Costas",
+      validSetCount: 18,
+      dateLabel: "Ontem",
+      prCount: 2,
+    },
+  ],
+};
 
 function collectText(node: ReactNode): string[] {
   if (node === null || node === undefined || typeof node === "boolean") {
@@ -40,34 +68,70 @@ function collectText(node: ReactNode): string[] {
   return [];
 }
 
+function mockRequestHeaders() {
+  headersMock.headers.mockResolvedValue({
+    get: (key: string) => {
+      const values: Record<string, string> = {
+        cookie: "next-auth.session-token=session_1",
+        host: "localhost",
+        "x-forwarded-proto": "http",
+      };
+
+      return values[key] ?? null;
+    },
+  });
+}
+
+function mockFetchResponse(body: unknown, init?: ResponseInit) {
+  vi.mocked(fetch).mockResolvedValue(
+    new Response(JSON.stringify(body), {
+      headers: {
+        "content-type": "application/json",
+      },
+      status: 200,
+      ...init,
+    }),
+  );
+}
+
 describe("Dashboard page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal("fetch", vi.fn());
+    mockRequestHeaders();
   });
 
-  it("greets the authenticated user by first name", async () => {
-    sessionMock.getCurrentUser.mockResolvedValue({
-      id: "user_1",
-      name: "Ana Silva",
-      initials: "AS",
-      email: "ana@example.com",
-      role: "user",
-      preferences: {
-        loadUnit: "kg",
-        theme: "dark",
-        defaultRestSeconds: 90,
-      },
-    });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("loads dashboard data from the API", async () => {
+    mockFetchResponse(dashboardPayload);
 
     const result = await Dashboard();
     const text = collectText(result);
 
     expect(text.join("")).toContain("Bom dia, Ana");
+    expect(text.join("")).toContain("72");
+    expect(fetch).toHaveBeenCalledWith("http://localhost/api/dashboard", {
+      cache: "no-store",
+      headers: {
+        cookie: "next-auth.session-token=session_1",
+      },
+    });
     expect(navigationMock.redirect).not.toHaveBeenCalled();
   });
 
-  it("redirects when the user is not available", async () => {
-    sessionMock.getCurrentUser.mockResolvedValue(null);
+  it("redirects when the dashboard API returns unauthorized", async () => {
+    mockFetchResponse(
+      {
+        error: {
+          code: "AUTH_REQUIRED",
+          message: "Authentication required.",
+        },
+      },
+      { status: 401 },
+    );
 
     await expect(Dashboard()).rejects.toThrow("redirect:/");
 
