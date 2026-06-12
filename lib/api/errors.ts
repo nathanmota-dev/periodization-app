@@ -52,6 +52,14 @@ export function unauthorizedError() {
   });
 }
 
+export function forbiddenError() {
+  return new ApiError({
+    code: "FORBIDDEN",
+    message: "You do not have permission to access this resource.",
+    status: 403,
+  });
+}
+
 export function invalidJsonError(cause: unknown) {
   return new ApiError({
     code: "INVALID_JSON_BODY",

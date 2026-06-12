@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   ApiError,
+  forbiddenError,
   handleApiError,
   parseDto,
   parseJsonBody,
@@ -65,6 +66,13 @@ describe("api errors", () => {
           action: "sign_in_with_google",
         },
       },
+    });
+  });
+
+  it("creates forbidden errors for authenticated users without permission", () => {
+    expect(forbiddenError()).toMatchObject({
+      code: "FORBIDDEN",
+      status: 403,
     });
   });
 
