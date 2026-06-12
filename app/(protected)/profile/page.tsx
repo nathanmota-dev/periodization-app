@@ -8,6 +8,8 @@ import {
 } from "@/app/components/mobile-ui";
 import { getProfile } from "@/lib/profile/profile.service";
 
+import { AdminExercisesPanel } from "./admin-exercises-panel";
+
 function formatTheme(theme: "dark" | "light") {
   return theme === "dark" ? "Escuro" : "Claro";
 }
@@ -90,19 +92,24 @@ export default async function Profile() {
           </div>
         </section>
 
-        <SurfaceCard className="mt-5 px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-[17px] font-black">Área admin</h2>
-              <p className="mt-1 text-sm text-[#aeb6c7]">
-                Mock futuro para exercícios globais.
-              </p>
+        {isAdmin ? (
+          <AdminExercisesPanel />
+        ) : (
+          <SurfaceCard className="mt-5 px-4 py-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-[17px] font-black">Área admin</h2>
+                <p className="mt-1 text-sm text-[#aeb6c7]">
+                  Gerenciamento de exercícios globais disponível apenas para
+                  administradores.
+                </p>
+              </div>
+              <span className="shrink-0 rounded bg-[#24262d] px-3 py-1 text-xs font-black uppercase text-[#b8bfce]">
+                Bloqueado
+              </span>
             </div>
-            <span className="rounded bg-[#24262d] px-3 py-1 text-xs font-black uppercase text-[#b8bfce]">
-              {isAdmin ? "Admin" : "Bloqueado"}
-            </span>
-          </div>
-        </SurfaceCard>
+          </SurfaceCard>
+        )}
 
         <LogoutButton />
       </div>
