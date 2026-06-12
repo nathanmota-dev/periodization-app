@@ -3,17 +3,44 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 export const roles = ["user", "admin"] as const;
 export const themes = ["dark", "light"] as const;
 export const exerciseSources = ["global", "custom"] as const;
+export const setTypes = [
+  "warm_up",
+  "feeder",
+  "top_set",
+  "back_off",
+  "normal",
+  "drop_set",
+  "rest_pause",
+  "failure",
+  "partial",
+] as const;
+export const workoutSessionStatuses = [
+  "in_progress",
+  "completed",
+  "cancelled",
+] as const;
+export const prTypes = [
+  "load",
+  "reps",
+  "volume",
+  "estimated_1rm",
+] as const;
 
 export type Role = (typeof roles)[number];
 export type Theme = (typeof themes)[number];
 export type ExerciseSource = (typeof exerciseSources)[number];
+export type SetType = (typeof setTypes)[number];
+export type WorkoutSessionStatus = (typeof workoutSessionStatuses)[number];
+export type PrType = (typeof prTypes)[number];
 
 export const users = sqliteTable("users", {
   id: text("id")
@@ -137,6 +164,228 @@ export const exercises = sqliteTable(
   ],
 );
 
+export const workoutTemplates = sqliteTable(
+  "workout_templates",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    focus: text("focus").notNull(),
+    estimatedDurationMinutes: integer("estimated_duration_minutes")
+      .notNull()
+      .default(60),
+    archivedAt: integer("archived_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (template) => [
+    index("workout_templates_user_id_idx").on(template.userId),
+    uniqueIndex("workout_templates_user_slug_unique").on(
+      template.userId,
+      template.slug,
+    ),
+    index("workout_templates_archived_at_idx").on(template.archivedAt),
+  ],
+);
+
+export const templateExercises = sqliteTable(
+  "template_exercises",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    templateId: text("template_id")
+      .notNull()
+      .references(() => workoutTemplates.id, { onDelete: "cascade" }),
+    exerciseId: text("exercise_id")
+      .notNull()
+      .references(() => exercises.id, { onDelete: "restrict" }),
+    order: integer("order").notNull(),
+    plannedSets: integer("planned_sets").notNull(),
+    targetRepMin: integer("target_rep_min").notNull(),
+    targetRepMax: integer("target_rep_max").notNull(),
+    restSeconds: integer("rest_seconds").notNull().default(90),
+    note: text("note"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (templateExercise) => [
+    index("template_exercises_template_id_idx").on(
+      templateExercise.templateId,
+    ),
+    index("template_exercises_exercise_id_idx").on(
+      templateExercise.exerciseId,
+    ),
+    uniqueIndex("template_exercises_template_order_unique").on(
+      templateExercise.templateId,
+      templateExercise.order,
+    ),
+  ],
+);
+
+export const workoutSessions = sqliteTable(
+  "workout_sessions",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    templateId: text("template_id").references(() => workoutTemplates.id, {
+      onDelete: "set null",
+    }),
+    templateName: text("template_name").notNull(),
+    focus: text("focus").notNull(),
+    status: text("status", { enum: workoutSessionStatuses })
+      .notNull()
+      .default("in_progress"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    durationSeconds: integer("duration_seconds"),
+    currentExerciseOrder: integer("current_exercise_order"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (session) => [
+    index("workout_sessions_user_id_idx").on(session.userId),
+    index("workout_sessions_user_status_idx").on(
+      session.userId,
+      session.status,
+    ),
+    index("workout_sessions_template_id_idx").on(session.templateId),
+    index("workout_sessions_finished_at_idx").on(session.finishedAt),
+  ],
+);
+
+export const sessionExercises = sqliteTable(
+  "session_exercises",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => workoutSessions.id, { onDelete: "cascade" }),
+    exerciseId: text("exercise_id").references(() => exercises.id, {
+      onDelete: "set null",
+    }),
+    exerciseName: text("exercise_name").notNull(),
+    muscleGroup: text("muscle_group").notNull(),
+    equipment: text("equipment").notNull(),
+    order: integer("order").notNull(),
+    log: text("log"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (sessionExercise) => [
+    index("session_exercises_session_id_idx").on(sessionExercise.sessionId),
+    index("session_exercises_exercise_id_idx").on(sessionExercise.exerciseId),
+    uniqueIndex("session_exercises_session_order_unique").on(
+      sessionExercise.sessionId,
+      sessionExercise.order,
+    ),
+  ],
+);
+
+export const workoutSets = sqliteTable(
+  "workout_sets",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    sessionExerciseId: text("session_exercise_id")
+      .notNull()
+      .references(() => sessionExercises.id, { onDelete: "cascade" }),
+    order: integer("order").notNull(),
+    type: text("type", { enum: setTypes }).notNull().default("normal"),
+    loadKg: real("load_kg").notNull().default(0),
+    reps: integer("reps").notNull().default(0),
+    completed: integer("completed", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (set) => [
+    index("workout_sets_session_exercise_id_idx").on(
+      set.sessionExerciseId,
+    ),
+    index("workout_sets_type_idx").on(set.type),
+    uniqueIndex("workout_sets_session_exercise_order_unique").on(
+      set.sessionExerciseId,
+      set.order,
+    ),
+  ],
+);
+
+export const personalRecords = sqliteTable(
+  "personal_records",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    sessionId: text("session_id").references(() => workoutSessions.id, {
+      onDelete: "set null",
+    }),
+    sessionExerciseId: text("session_exercise_id").references(
+      () => sessionExercises.id,
+      { onDelete: "set null" },
+    ),
+    exerciseId: text("exercise_id").references(() => exercises.id, {
+      onDelete: "set null",
+    }),
+    exerciseName: text("exercise_name").notNull(),
+    type: text("type", { enum: prTypes }).notNull(),
+    loadKg: real("load_kg"),
+    reps: integer("reps"),
+    volumeKg: real("volume_kg"),
+    estimatedOneRmKg: real("estimated_one_rm_kg"),
+    achievedAt: integer("achieved_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (record) => [
+    index("personal_records_user_id_idx").on(record.userId),
+    index("personal_records_achieved_at_idx").on(record.achievedAt),
+    index("personal_records_exercise_id_idx").on(record.exerciseId),
+  ],
+);
+
 export const authSchema = {
   users,
   accounts,
@@ -148,3 +397,9 @@ export const authSchema = {
 export type UserRow = typeof users.$inferSelect;
 export type ExerciseRow = typeof exercises.$inferSelect;
 export type NewExerciseRow = typeof exercises.$inferInsert;
+export type WorkoutTemplateRow = typeof workoutTemplates.$inferSelect;
+export type TemplateExerciseRow = typeof templateExercises.$inferSelect;
+export type WorkoutSessionRow = typeof workoutSessions.$inferSelect;
+export type SessionExerciseRow = typeof sessionExercises.$inferSelect;
+export type WorkoutSetRow = typeof workoutSets.$inferSelect;
+export type PersonalRecordRow = typeof personalRecords.$inferSelect;
