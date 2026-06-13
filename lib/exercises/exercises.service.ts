@@ -179,9 +179,6 @@ export function buildExerciseProgressSummaries(params: {
   now?: Date;
 }) {
   const now = params.now ?? new Date();
-  const sessionById = new Map(
-    params.sessions.map((session) => [session.id, session]),
-  );
   const setsBySessionExerciseId = new Map<string, WorkoutSetRow[]>();
 
   for (const set of params.sets) {
