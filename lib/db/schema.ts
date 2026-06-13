@@ -164,6 +164,30 @@ export const exercises = sqliteTable(
   ],
 );
 
+export const userFavoriteExercises = sqliteTable(
+  "user_favorite_exercises",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    exerciseId: text("exercise_id")
+      .notNull()
+      .references(() => exercises.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (favorite) => [
+    primaryKey({
+      columns: [favorite.userId, favorite.exerciseId],
+    }),
+    index("user_favorite_exercises_user_id_idx").on(favorite.userId),
+    index("user_favorite_exercises_exercise_id_idx").on(
+      favorite.exerciseId,
+    ),
+  ],
+);
+
 export const workoutTemplates = sqliteTable(
   "workout_templates",
   {
@@ -397,6 +421,7 @@ export const authSchema = {
 export type UserRow = typeof users.$inferSelect;
 export type ExerciseRow = typeof exercises.$inferSelect;
 export type NewExerciseRow = typeof exercises.$inferInsert;
+export type UserFavoriteExerciseRow = typeof userFavoriteExercises.$inferSelect;
 export type WorkoutTemplateRow = typeof workoutTemplates.$inferSelect;
 export type NewWorkoutTemplateRow = typeof workoutTemplates.$inferInsert;
 export type TemplateExerciseRow = typeof templateExercises.$inferSelect;
