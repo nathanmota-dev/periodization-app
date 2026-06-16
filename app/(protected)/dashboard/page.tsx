@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
 import {
   AppIcon,
@@ -8,6 +6,7 @@ import {
   MobileShell,
   SurfaceCard,
 } from "@/app/components/mobile-ui";
+import { fetchProtectedApi } from "@/app/internal-api";
 import {
   dashboardResponseSchema,
   type DashboardResponseDto,
@@ -15,47 +14,18 @@ import {
   type RecentWorkoutDto,
 } from "@/lib/dashboard/dtos";
 
+import { StartWorkoutButton } from "../workouts/start-workout-button";
+
 function pluralize(value: number, singular: string, plural: string) {
   return value === 1 ? singular : plural;
 }
 
 function workoutHref(workout: DashboardWorkoutDto) {
-  return `/workouts/${workout.slug}`;
+  return `/workouts/${workout.templateId}`;
 }
 
 function prLabel(prCount: number) {
   return `${prCount} ${pluralize(prCount, "PR", "PRs")}`;
-}
-
-async function dashboardApiUrl() {
-  const requestHeaders = await headers();
-  const host =
-    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-  const origin = host ? `${protocol}://${host}` : "http://localhost:3000";
-
-  return {
-    cookie: requestHeaders.get("cookie"),
-    url: new URL("/api/dashboard", origin).toString(),
-  };
-}
-
-async function getDashboardFromApi(): Promise<DashboardResponseDto> {
-  const { cookie, url } = await dashboardApiUrl();
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: cookie ? { cookie } : undefined,
-  });
-
-  if (response.status === 401) {
-    redirect("/");
-  }
-
-  if (!response.ok) {
-    throw new Error(`Failed to load dashboard data: ${response.status}`);
-  }
-
-  return dashboardResponseSchema.parse(await response.json());
 }
 
 function TodayWorkoutCard({
@@ -124,12 +94,20 @@ function TodayWorkoutCard({
         </div>
       </div>
 
-      <Link
-        className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded bg-[#3268df] text-sm font-black uppercase tracking-wide text-[#071018] shadow-[0_10px_28px_rgba(47,123,255,0.25)]"
-        href={workoutHref(workout)}
+      <StartWorkoutButton
+        className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded bg-[#3268df] text-sm font-black uppercase tracking-wide text-[#071018] shadow-[0_10px_28px_rgba(47,123,255,0.25)] disabled:opacity-60"
+        templateId={workout.templateId}
       >
         <AppIcon className="h-4 w-4" name="play" />
         Iniciar Treino
+      </StartWorkoutButton>
+
+      <Link
+        className="mt-3 inline-flex items-center gap-2 text-sm font-black text-[#2f7bff]"
+        href={workoutHref(workout)}
+      >
+        Abrir template
+        <AppIcon className="h-4 w-4" name="arrowRight" />
       </Link>
     </SurfaceCard>
   );
@@ -137,7 +115,7 @@ function TodayWorkoutCard({
 
 function RecentWorkoutCard({ workout }: { workout: RecentWorkoutDto }) {
   return (
-    <Link href="/history">
+    <Link href={`/history/${workout.sessionId}`}>
       <SurfaceCard className="flex items-center justify-between px-4 py-4">
         <div>
           <div className="flex items-center gap-2">
@@ -167,7 +145,10 @@ function RecentWorkoutCard({ workout }: { workout: RecentWorkoutDto }) {
 }
 
 export default async function Dashboard() {
-  const dashboard = await getDashboardFromApi();
+  const dashboard: DashboardResponseDto = await fetchProtectedApi(
+    "/api/dashboard",
+    dashboardResponseSchema,
+  );
 
   return (
     <MobileShell activeNav="dashboard">

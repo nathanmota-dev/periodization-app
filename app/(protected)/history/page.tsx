@@ -1,58 +1,49 @@
 import Link from "next/link";
-import {
-  AppIcon,
-  cn,
-  MiniLabel,
-  MobileShell,
-  SurfaceCard,
-} from "@/app/components/mobile-ui";
 
-const sessions = [
-  {
-    name: "Lower A",
-    date: "Hoje",
-    focus: "Quadríceps",
-    validSets: "18 séries",
-    duration: "68 min",
-    pr: "2 PR",
-  },
-  {
-    name: "Upper A",
-    date: "Ontem",
-    focus: "Peito & Costas",
-    validSets: "18 séries",
-    duration: "62 min",
-    pr: "2 PR",
-  },
-  {
-    name: "Lower B",
-    date: "Qua, 12 Out",
-    focus: "Posterior & Glúteo",
-    validSets: "20 séries",
-    duration: "64 min",
-    pr: "1 PR",
-  },
-  {
-    name: "Push",
-    date: "Seg, 10 Out",
-    focus: "Ombros & Tríceps",
-    validSets: "16 séries",
-    duration: "55 min",
-    pr: "3 PR",
-  },
-];
+import { AppIcon, MobileShell, SurfaceCard, cn } from "@/app/components/mobile-ui";
+import { fetchProtectedApi } from "@/app/internal-api";
+import { listWorkoutSessionsResponseSchema } from "@/lib/workouts/dtos";
 
-export default function History() {
+type HistoryPageSearchParams = Promise<{
+  period?: string | string[];
+}>;
+
+function queryValue(value?: string | string[]) {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+
+  return value;
+}
+
+function historyHref(period: "7d" | "30d" | "month" | "all") {
+  return period === "7d" ? "/history" : `/history?period=${period}`;
+}
+
+export default async function History({
+  searchParams,
+}: {
+  searchParams: HistoryPageSearchParams;
+}) {
+  const resolvedSearchParams = await searchParams;
+  const period = queryValue(resolvedSearchParams.period);
+  const normalizedPeriod =
+    period === "30d" || period === "month" || period === "all" ? period : "7d";
+  const data = await fetchProtectedApi(
+    `/api/workout-sessions?period=${normalizedPeriod}`,
+    listWorkoutSessionsResponseSchema,
+  );
+
   return (
     <MobileShell activeNav="history">
       <div className="px-4 pb-28 pt-5">
         <header className="flex items-start justify-between">
           <div>
             <h1 className="text-[25px] font-black leading-7 tracking-[-0.06em]">
-              Histórico
+              Historico
             </h1>
             <p className="mt-1 text-[14px] text-[#aeb6c7]">
-              Revise sessões e encontre progresso.
+              Revise sessoes e encontre progresso.
             </p>
           </div>
 
@@ -66,9 +57,9 @@ export default function History() {
 
         <section className="mt-5 grid grid-cols-3 gap-2">
           {[
-            ["4", "Semana"],
-            ["72", "Séries válidas"],
-            ["6", "PRs"],
+            [String(data.summary.workoutsInPeriod), "Treinos"],
+            [String(data.summary.validSetsInPeriod), "Series validas"],
+            [String(data.summary.prsInPeriod), "PRs"],
           ].map(([value, label]) => (
             <SurfaceCard className="px-3 py-4 text-center" key={label}>
               <p className="text-[25px] font-black leading-none tracking-[-0.05em]">
@@ -82,71 +73,72 @@ export default function History() {
         </section>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          {["7 dias", "30 dias", "Este mês", "Todos"].map((filter, index) => (
-            <button
+          {[
+            ["7 dias", "7d"],
+            ["30 dias", "30d"],
+            ["Este mes", "month"],
+            ["Todos", "all"],
+          ].map(([label, value]) => (
+            <Link
               className={cn(
                 "h-9 rounded-full px-5 text-[14px] font-black",
-                index === 0
+                normalizedPeriod === value
                   ? "bg-white text-[#07080b]"
                   : "bg-[#24262d] text-[#b8bfce]",
               )}
-              key={filter}
+              href={historyHref(value as "7d" | "30d" | "month" | "all")}
+              key={value}
             >
-              {filter}
-            </button>
+              {label}
+            </Link>
           ))}
         </div>
 
         <section className="mt-5 space-y-3">
-          {sessions.map((session) => (
-            <Link href="/history/lower-a" key={`${session.name}-${session.date}`}>
-              <SurfaceCard className="px-4 py-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-[18px] font-black uppercase">
-                        {session.name}
-                      </h2>
-                      <span className="rounded bg-[#35124c] px-2 py-0.5 text-[10px] font-black text-[#c77dff]">
-                        ↗ {session.pr}
-                      </span>
+          {data.sessions.length > 0 ? (
+            data.sessions.map((session) => (
+              <Link href={`/history/${session.id}`} key={session.id}>
+                <SurfaceCard className="px-4 py-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-[18px] font-black uppercase">
+                          {session.templateName}
+                        </h2>
+                        {session.prCount > 0 ? (
+                          <span className="rounded bg-[#35124c] px-2 py-0.5 text-[10px] font-black text-[#c77dff]">
+                            ↗ {session.prCount} PR
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 text-[13px] text-[#aeb6c7]">
+                        {session.focus} • {session.durationMinutes} min
+                      </p>
                     </div>
-                    <p className="mt-1 text-[13px] text-[#aeb6c7]">
-                      {session.focus} • {session.duration}
-                    </p>
-                  </div>
 
-                  <div className="text-right">
-                    <p className="font-mono text-[14px] font-black">
-                      {session.validSets}
-                    </p>
-                    <p className="mt-1 text-[12px] text-[#aeb6c7]">
-                      {session.date}
-                    </p>
+                    <div className="text-right">
+                      <p className="font-mono text-[14px] font-black">
+                        {session.validSetCount} series
+                      </p>
+                      <p className="mt-1 text-[12px] text-[#aeb6c7]">
+                        {session.dateLabel}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </SurfaceCard>
-            </Link>
-          ))}
-        </section>
-
-        <SurfaceCard className="mt-5 border-l-[3px] border-l-[#2f7bff] bg-[#08090c] px-4 py-4">
-          <MiniLabel className="text-[#2f7bff]">Atalho</MiniLabel>
-          <div className="mt-2 flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-[18px] font-black">Ver evolução da Mesa</h2>
-              <p className="mt-1 text-sm text-[#aeb6c7]">
-                Último top set: 80 kg × 6.
+                </SurfaceCard>
+              </Link>
+            ))
+          ) : (
+            <SurfaceCard className="px-4 py-5">
+              <h2 className="text-[17px] font-black">
+                Nenhuma sessao encontrada
+              </h2>
+              <p className="mt-2 text-sm text-[#aeb6c7]">
+                Ajuste o periodo ou finalize um treino para ver o historico.
               </p>
-            </div>
-            <Link
-              className="rounded bg-[#3268df] px-3 py-2 text-xs font-black uppercase text-[#071018]"
-              href="/progress"
-            >
-              Abrir
-            </Link>
-          </div>
-        </SurfaceCard>
+            </SurfaceCard>
+          )}
+        </section>
       </div>
     </MobileShell>
   );

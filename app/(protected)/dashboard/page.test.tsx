@@ -9,6 +9,10 @@ const { headersMock, navigationMock } = vi.hoisted(() => ({
     redirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`);
     }),
+    useRouter: vi.fn(() => ({
+      push: vi.fn(),
+      refresh: vi.fn(),
+    })),
   },
 }));
 
@@ -115,9 +119,9 @@ describe("Dashboard page", () => {
     expect(text.join("")).toContain("72");
     expect(fetch).toHaveBeenCalledWith("http://localhost/api/dashboard", {
       cache: "no-store",
-      headers: {
+      headers: expect.objectContaining({
         cookie: "next-auth.session-token=session_1",
-      },
+      }),
     });
     expect(navigationMock.redirect).not.toHaveBeenCalled();
   });

@@ -28,7 +28,7 @@ function pluralize(value: number, singular: string, plural: string) {
 }
 
 function templateHref(template: WorkoutTemplateListItem) {
-  return `/workouts/${template.slug}`;
+  return `/workouts/${template.id}`;
 }
 
 function exerciseCountLabel(exerciseCount: number) {

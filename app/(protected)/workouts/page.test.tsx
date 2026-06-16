@@ -9,6 +9,10 @@ const { headersMock, navigationMock } = vi.hoisted(() => ({
     redirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`);
     }),
+    useRouter: vi.fn(() => ({
+      push: vi.fn(),
+      refresh: vi.fn(),
+    })),
   },
 }));
 
@@ -93,6 +97,7 @@ describe("Workouts page", () => {
     expect(html).toContain("3 de 6 exercícios completos");
     expect(html).toContain("18 séries");
     expect(html).toContain("Sem histórico");
+    expect(html).toContain("/workouts/template_1");
     expect(fetch).toHaveBeenCalledWith(
       "http://localhost/api/workout-templates",
       {
