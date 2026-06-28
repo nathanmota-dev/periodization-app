@@ -1,0 +1,1232 @@
+[
+  {
+    "name": "Supino reto com barra",
+    "muscleGroup": "Peito",
+    "equipment": "Barra",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino reto com halteres",
+    "muscleGroup": "Peito",
+    "equipment": "Halteres",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino reto no Smith",
+    "muscleGroup": "Peito",
+    "equipment": "Smith",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino reto na maquina",
+    "muscleGroup": "Peito",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino inclinado com barra",
+    "muscleGroup": "Peito",
+    "equipment": "Barra",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino inclinado com halteres",
+    "muscleGroup": "Peito",
+    "equipment": "Halteres",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino inclinado no Smith",
+    "muscleGroup": "Peito",
+    "equipment": "Smith",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino inclinado na maquina",
+    "muscleGroup": "Peito",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino declinado com barra",
+    "muscleGroup": "Peito",
+    "equipment": "Barra",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino declinado com halteres",
+    "muscleGroup": "Peito",
+    "equipment": "Halteres",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino declinado no Smith",
+    "muscleGroup": "Peito",
+    "equipment": "Smith",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino declinado na maquina",
+    "muscleGroup": "Peito",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Crucifixo reto com halteres",
+    "muscleGroup": "Peito",
+    "equipment": "Halteres",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crucifixo inclinado com halteres",
+    "muscleGroup": "Peito",
+    "equipment": "Halteres",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crucifixo declinado com halteres",
+    "muscleGroup": "Peito",
+    "equipment": "Halteres",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crucifixo reto no cabo",
+    "muscleGroup": "Peito",
+    "equipment": "Cabo",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crucifixo inclinado no cabo",
+    "muscleGroup": "Peito",
+    "equipment": "Cabo",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crucifixo declinado no cabo",
+    "muscleGroup": "Peito",
+    "equipment": "Cabo",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crucifixo na maquina",
+    "muscleGroup": "Peito",
+    "equipment": "Maquina",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crossover alto",
+    "muscleGroup": "Peito",
+    "equipment": "Cabo",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crossover medio",
+    "muscleGroup": "Peito",
+    "equipment": "Cabo",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Crossover baixo",
+    "muscleGroup": "Peito",
+    "equipment": "Cabo",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Peck deck",
+    "muscleGroup": "Peito",
+    "equipment": "Maquina",
+    "movementPattern": "chest_fly"
+  },
+  {
+    "name": "Flexao de bracos",
+    "muscleGroup": "Peito",
+    "equipment": "Peso corporal",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Flexao inclinada",
+    "muscleGroup": "Peito",
+    "equipment": "Peso corporal",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Flexao declinada",
+    "muscleGroup": "Peito",
+    "equipment": "Peso corporal",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Paralelas para peito",
+    "muscleGroup": "Peito",
+    "equipment": "Peso corporal",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Pullover para peito com halter",
+    "muscleGroup": "Peito",
+    "equipment": "Halteres",
+    "movementPattern": "pullover"
+  },
+  {
+    "name": "Pullover para peito no cabo",
+    "muscleGroup": "Peito",
+    "equipment": "Cabo",
+    "movementPattern": "pullover"
+  },
+  {
+    "name": "Desenvolvimento militar com barra",
+    "muscleGroup": "Ombro",
+    "equipment": "Barra",
+    "movementPattern": "vertical_push"
+  },
+  {
+    "name": "Desenvolvimento sentado com barra",
+    "muscleGroup": "Ombro",
+    "equipment": "Barra",
+    "movementPattern": "vertical_push"
+  },
+  {
+    "name": "Desenvolvimento com halteres",
+    "muscleGroup": "Ombro",
+    "equipment": "Halteres",
+    "movementPattern": "vertical_push"
+  },
+  {
+    "name": "Desenvolvimento sentado com halteres",
+    "muscleGroup": "Ombro",
+    "equipment": "Halteres",
+    "movementPattern": "vertical_push"
+  },
+  {
+    "name": "Desenvolvimento no Smith",
+    "muscleGroup": "Ombro",
+    "equipment": "Smith",
+    "movementPattern": "vertical_push"
+  },
+  {
+    "name": "Desenvolvimento na maquina",
+    "muscleGroup": "Ombro",
+    "equipment": "Maquina",
+    "movementPattern": "vertical_push"
+  },
+  {
+    "name": "Arnold press",
+    "muscleGroup": "Ombro",
+    "equipment": "Halteres",
+    "movementPattern": "vertical_push"
+  },
+  {
+    "name": "Elevacao lateral com halteres",
+    "muscleGroup": "Ombro",
+    "equipment": "Halteres",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao lateral no cabo",
+    "muscleGroup": "Ombro",
+    "equipment": "Cabo",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao lateral unilateral no cabo",
+    "muscleGroup": "Ombro",
+    "equipment": "Cabo",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao lateral na maquina",
+    "muscleGroup": "Ombro",
+    "equipment": "Maquina",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao lateral inclinada com halter",
+    "muscleGroup": "Ombro",
+    "equipment": "Halteres",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao frontal com halteres",
+    "muscleGroup": "Ombro",
+    "equipment": "Halteres",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao frontal com barra",
+    "muscleGroup": "Ombro",
+    "equipment": "Barra",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao frontal no cabo",
+    "muscleGroup": "Ombro",
+    "equipment": "Cabo",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Elevacao frontal com anilha",
+    "muscleGroup": "Ombro",
+    "equipment": "Anilha",
+    "movementPattern": "shoulder_abduction"
+  },
+  {
+    "name": "Crucifixo inverso com halteres",
+    "muscleGroup": "Ombro",
+    "equipment": "Halteres",
+    "movementPattern": "rear_delt"
+  },
+  {
+    "name": "Crucifixo inverso no cabo",
+    "muscleGroup": "Ombro",
+    "equipment": "Cabo",
+    "movementPattern": "rear_delt"
+  },
+  {
+    "name": "Crucifixo inverso no peck deck",
+    "muscleGroup": "Ombro",
+    "equipment": "Maquina",
+    "movementPattern": "rear_delt"
+  },
+  {
+    "name": "Face pull",
+    "muscleGroup": "Ombro",
+    "equipment": "Cabo",
+    "movementPattern": "rear_delt"
+  },
+  {
+    "name": "Remada alta com barra",
+    "muscleGroup": "Ombro",
+    "equipment": "Barra",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Remada alta no cabo",
+    "muscleGroup": "Ombro",
+    "equipment": "Cabo",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Rotacao externa no cabo",
+    "muscleGroup": "Ombro",
+    "equipment": "Cabo",
+    "movementPattern": "rear_delt"
+  },
+  {
+    "name": "Rotacao externa com elastico",
+    "muscleGroup": "Ombro",
+    "equipment": "Elastico",
+    "movementPattern": "rear_delt"
+  },
+  {
+    "name": "Triceps pulley com barra reta",
+    "muscleGroup": "Triceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps pulley com corda",
+    "muscleGroup": "Triceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps pulley com barra V",
+    "muscleGroup": "Triceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps testa com barra W",
+    "muscleGroup": "Triceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps testa com barra reta",
+    "muscleGroup": "Triceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps testa com halteres",
+    "muscleGroup": "Triceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps frances sentado com halter",
+    "muscleGroup": "Triceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps frances com barra W",
+    "muscleGroup": "Triceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Triceps frances no cabo",
+    "muscleGroup": "Triceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Supino fechado com barra",
+    "muscleGroup": "Triceps",
+    "equipment": "Barra",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Supino fechado no Smith",
+    "muscleGroup": "Triceps",
+    "equipment": "Smith",
+    "movementPattern": "horizontal_push"
+  },
+  {
+    "name": "Mergulho entre bancos",
+    "muscleGroup": "Triceps",
+    "equipment": "Peso corporal",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Paralelas para triceps",
+    "muscleGroup": "Triceps",
+    "equipment": "Peso corporal",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Coice de triceps com halter",
+    "muscleGroup": "Triceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Coice de triceps no cabo",
+    "muscleGroup": "Triceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Extensao unilateral acima da cabeca com halter",
+    "muscleGroup": "Triceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Extensao unilateral acima da cabeca no cabo",
+    "muscleGroup": "Triceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Extensao de triceps na maquina",
+    "muscleGroup": "Triceps",
+    "equipment": "Maquina",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Rosca direta com barra reta",
+    "muscleGroup": "Biceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca direta com barra W",
+    "muscleGroup": "Biceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca alternada com halteres",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca simultanea com halteres",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca martelo com halteres",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca martelo com corda no cabo",
+    "muscleGroup": "Biceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca inclinada com halteres",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca concentrada",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca Scott com barra W",
+    "muscleGroup": "Biceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca Scott na maquina",
+    "muscleGroup": "Biceps",
+    "equipment": "Maquina",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca Scott unilateral com halter",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca no cabo com barra reta",
+    "muscleGroup": "Biceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca no cabo com corda",
+    "muscleGroup": "Biceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca unilateral no cabo",
+    "muscleGroup": "Biceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca spider com barra W",
+    "muscleGroup": "Biceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca spider com halteres",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca inversa com barra reta",
+    "muscleGroup": "Biceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca inversa com barra W",
+    "muscleGroup": "Biceps",
+    "equipment": "Barra",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca inversa no cabo",
+    "muscleGroup": "Biceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Rosca Bayesian no cabo",
+    "muscleGroup": "Biceps",
+    "equipment": "Cabo",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Puxada alta pegada aberta",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Puxada alta pegada neutra",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Puxada alta pegada supinada",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Puxada alta pegada fechada",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Puxada na maquina articulada",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Barra fixa pronada",
+    "muscleGroup": "Costas",
+    "equipment": "Barra fixa",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Barra fixa supinada",
+    "muscleGroup": "Costas",
+    "equipment": "Barra fixa",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Barra fixa neutra",
+    "muscleGroup": "Costas",
+    "equipment": "Barra fixa",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Remada curvada com barra",
+    "muscleGroup": "Costas",
+    "equipment": "Barra",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada curvada com halteres",
+    "muscleGroup": "Costas",
+    "equipment": "Halteres",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada unilateral com halter",
+    "muscleGroup": "Costas",
+    "equipment": "Halteres",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada unilateral na maquina",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada unilateral no cabo",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada baixa com triangulo",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada baixa com barra aberta",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada baixa pegada neutra",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada cavalinho com barra",
+    "muscleGroup": "Costas",
+    "equipment": "Barra",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada T-bar",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada cavalinho na maquina",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada apoiada com halteres",
+    "muscleGroup": "Costas",
+    "equipment": "Halteres",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Remada apoiada na maquina",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Pulldown braco reto",
+    "muscleGroup": "Costas",
+    "equipment": "Cabo",
+    "movementPattern": "pullover"
+  },
+  {
+    "name": "Pullover para costas na maquina",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "pullover"
+  },
+  {
+    "name": "Encolhimento com barra",
+    "muscleGroup": "Costas",
+    "equipment": "Barra",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Encolhimento com halteres",
+    "muscleGroup": "Costas",
+    "equipment": "Halteres",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Encolhimento no Smith",
+    "muscleGroup": "Costas",
+    "equipment": "Smith",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Agachamento livre",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barra",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Agachamento frontal",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barra",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Agachamento goblet",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Halteres",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Agachamento no Smith",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Smith",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Hack squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Agachamento pendulo",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Belt squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Leg press 45",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Leg press horizontal",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Leg press unilateral",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Cadeira extensora",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_extension"
+  },
+  {
+    "name": "Cadeira extensora unilateral",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "knee_extension"
+  },
+  {
+    "name": "Afundo com halteres",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Halteres",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Afundo com barra",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barra",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Afundo no Smith",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Smith",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Passada caminhando",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Halteres",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Agachamento bulgaro com halteres",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Halteres",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Agachamento bulgaro no Smith",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Smith",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Step-up com halteres",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Halteres",
+    "movementPattern": "knee_dominant"
+  },
+  {
+    "name": "Sissy squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Peso corporal",
+    "movementPattern": "knee_extension"
+  },
+  {
+    "name": "Stiff com barra",
+    "muscleGroup": "Posterior",
+    "equipment": "Barra",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Stiff com halteres",
+    "muscleGroup": "Posterior",
+    "equipment": "Halteres",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Stiff no Smith",
+    "muscleGroup": "Posterior",
+    "equipment": "Smith",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Terra convencional",
+    "muscleGroup": "Posterior",
+    "equipment": "Barra",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Terra romeno",
+    "muscleGroup": "Posterior",
+    "equipment": "Barra",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Terra sumo",
+    "muscleGroup": "Posterior",
+    "equipment": "Barra",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Good morning",
+    "muscleGroup": "Posterior",
+    "equipment": "Barra",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Mesa flexora deitada",
+    "muscleGroup": "Posterior",
+    "equipment": "Maquina",
+    "movementPattern": "knee_flexion"
+  },
+  {
+    "name": "Cadeira flexora sentada",
+    "muscleGroup": "Posterior",
+    "equipment": "Maquina",
+    "movementPattern": "knee_flexion"
+  },
+  {
+    "name": "Flexora em pe",
+    "muscleGroup": "Posterior",
+    "equipment": "Maquina",
+    "movementPattern": "knee_flexion"
+  },
+  {
+    "name": "Flexora unilateral em pe",
+    "muscleGroup": "Posterior",
+    "equipment": "Maquina",
+    "movementPattern": "knee_flexion"
+  },
+  {
+    "name": "Flexora nordica",
+    "muscleGroup": "Posterior",
+    "equipment": "Peso corporal",
+    "movementPattern": "knee_flexion"
+  },
+  {
+    "name": "Glute ham raise",
+    "muscleGroup": "Posterior",
+    "equipment": "Maquina",
+    "movementPattern": "knee_flexion"
+  },
+  {
+    "name": "Hiperextensao 45",
+    "muscleGroup": "Posterior",
+    "equipment": "Banco 45",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Pull-through no cabo",
+    "muscleGroup": "Posterior",
+    "equipment": "Cabo",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Kettlebell swing",
+    "muscleGroup": "Posterior",
+    "equipment": "Kettlebell",
+    "movementPattern": "hip_hinge"
+  },
+  {
+    "name": "Hip thrust com barra",
+    "muscleGroup": "Gluteo",
+    "equipment": "Barra",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Hip thrust no Smith",
+    "muscleGroup": "Gluteo",
+    "equipment": "Smith",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Hip thrust na maquina",
+    "muscleGroup": "Gluteo",
+    "equipment": "Maquina",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Elevacao pelvica com barra",
+    "muscleGroup": "Gluteo",
+    "equipment": "Barra",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Elevacao pelvica peso corporal",
+    "muscleGroup": "Gluteo",
+    "equipment": "Peso corporal",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Elevacao pelvica na maquina",
+    "muscleGroup": "Gluteo",
+    "equipment": "Maquina",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Glute bridge com halter",
+    "muscleGroup": "Gluteo",
+    "equipment": "Halteres",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Glute bridge com barra",
+    "muscleGroup": "Gluteo",
+    "equipment": "Barra",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Coice de gluteo no cabo",
+    "muscleGroup": "Gluteo",
+    "equipment": "Cabo",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Coice de gluteo na maquina",
+    "muscleGroup": "Gluteo",
+    "equipment": "Maquina",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Coice de gluteo com caneleira",
+    "muscleGroup": "Gluteo",
+    "equipment": "Caneleira",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Abducao na maquina",
+    "muscleGroup": "Gluteo",
+    "equipment": "Maquina",
+    "movementPattern": "hip_abduction"
+  },
+  {
+    "name": "Abducao no cabo",
+    "muscleGroup": "Gluteo",
+    "equipment": "Cabo",
+    "movementPattern": "hip_abduction"
+  },
+  {
+    "name": "Abducao com elastico",
+    "muscleGroup": "Gluteo",
+    "equipment": "Elastico",
+    "movementPattern": "hip_abduction"
+  },
+  {
+    "name": "Passada reversa com halteres",
+    "muscleGroup": "Gluteo",
+    "equipment": "Halteres",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Agachamento sumo com halter",
+    "muscleGroup": "Gluteo",
+    "equipment": "Halteres",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Agachamento sumo com barra",
+    "muscleGroup": "Gluteo",
+    "equipment": "Barra",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Extensao de quadril no banco 45",
+    "muscleGroup": "Gluteo",
+    "equipment": "Banco 45",
+    "movementPattern": "hip_extension"
+  },
+  {
+    "name": "Panturrilha em pe na maquina",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Maquina",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha em pe no Smith",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Smith",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha em pe com barra",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Barra",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha em pe com halteres",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Halteres",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha sentado na maquina",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Maquina",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha sentado com barra",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Barra",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha sentado com halteres",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Halteres",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha no leg press 45",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Maquina",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha no leg press horizontal",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Maquina",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha unilateral no leg press",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Maquina",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha unilateral peso corporal",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Peso corporal",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Panturrilha unilateral com halter",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Halteres",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Donkey calf raise na maquina",
+    "muscleGroup": "Panturrilha",
+    "equipment": "Maquina",
+    "movementPattern": "calf_raise"
+  },
+  {
+    "name": "Crunch no solo",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Crunch na maquina",
+    "muscleGroup": "Abdomen",
+    "equipment": "Maquina",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Crunch no cabo",
+    "muscleGroup": "Abdomen",
+    "equipment": "Cabo",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Crunch na bola suica",
+    "muscleGroup": "Abdomen",
+    "equipment": "Bola suica",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Abdominal infra no banco",
+    "muscleGroup": "Abdomen",
+    "equipment": "Banco",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Abdominal infra nas paralelas",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Abdominal infra na barra fixa",
+    "muscleGroup": "Abdomen",
+    "equipment": "Barra fixa",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Elevacao de pernas suspenso",
+    "muscleGroup": "Abdomen",
+    "equipment": "Barra fixa",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Elevacao de pernas apoiado",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Elevacao de pernas deitado",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Prancha frontal",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "anti_extension"
+  },
+  {
+    "name": "Prancha lateral",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "anti_rotation"
+  },
+  {
+    "name": "Roda abdominal",
+    "muscleGroup": "Abdomen",
+    "equipment": "Roda abdominal",
+    "movementPattern": "anti_extension"
+  },
+  {
+    "name": "Pallof press no cabo",
+    "muscleGroup": "Abdomen",
+    "equipment": "Cabo",
+    "movementPattern": "anti_rotation"
+  },
+  {
+    "name": "Pallof press com elastico",
+    "muscleGroup": "Abdomen",
+    "equipment": "Elastico",
+    "movementPattern": "anti_rotation"
+  },
+  {
+    "name": "Dead bug",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "anti_extension"
+  },
+  {
+    "name": "Abdominal bicicleta",
+    "muscleGroup": "Abdomen",
+    "equipment": "Peso corporal",
+    "movementPattern": "rotation"
+  },
+  {
+    "name": "Russian twist com anilha",
+    "muscleGroup": "Abdomen",
+    "equipment": "Anilha",
+    "movementPattern": "rotation"
+  },
+  {
+    "name": "Russian twist com bola",
+    "muscleGroup": "Abdomen",
+    "equipment": "Bola",
+    "movementPattern": "rotation"
+  },
+  {
+    "name": "Woodchopper no cabo",
+    "muscleGroup": "Abdomen",
+    "equipment": "Cabo",
+    "movementPattern": "rotation"
+  },
+  {
+    "name": "Sit-up declinado",
+    "muscleGroup": "Abdomen",
+    "equipment": "Banco",
+    "movementPattern": "trunk_flexion"
+  }
+]
