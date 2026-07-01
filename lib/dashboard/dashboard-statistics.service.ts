@@ -18,6 +18,11 @@ import {
   type WorkoutSetRow,
   type WorkoutTemplateRow,
 } from "@/lib/db/schema";
+import {
+  buildLastPerformedSessionByTemplateId,
+  daysSince,
+  workoutSessionPerformedAt,
+} from "@/lib/workouts/workout-templates/last-performed";
 
 import type {
   DashboardResponseDto,
@@ -61,6 +66,7 @@ type PeriodWindow = DateWindow & {
 type DashboardStatisticsIndexes = {
   exerciseCountByTemplateId: Map<string, number>;
   prCountBySessionId: Map<string, number>;
+  setCountBySessionId: Map<string, number>;
   validSetCountBySessionId: Map<string, number>;
 };
 
@@ -177,6 +183,7 @@ function buildIndexes(
   );
   const prCountBySessionId = new Map<string, number>();
   const sessionIdBySessionExerciseId = new Map<string, string>();
+  const setCountBySessionId = new Map<string, number>();
   const validSetCountBySessionId = new Map<string, number>();
 
   for (const sessionExercise of data.sessionExercises) {
@@ -187,11 +194,18 @@ function buildIndexes(
   }
 
   for (const set of data.sets) {
+    const sessionId = sessionIdBySessionExerciseId.get(set.sessionExerciseId);
+
+    if (sessionId) {
+      setCountBySessionId.set(
+        sessionId,
+        (setCountBySessionId.get(sessionId) ?? 0) + 1,
+      );
+    }
+
     if (!isValidTrainingSet(set)) {
       continue;
     }
-
-    const sessionId = sessionIdBySessionExerciseId.get(set.sessionExerciseId);
 
     if (!sessionId) {
       continue;
@@ -217,6 +231,7 @@ function buildIndexes(
   return {
     exerciseCountByTemplateId,
     prCountBySessionId,
+    setCountBySessionId,
     validSetCountBySessionId,
   };
 }
@@ -236,8 +251,10 @@ function completedSessionsInWindow(
   sessions: WorkoutSessionRow[],
   window: DateWindow,
 ) {
-  return sessions.filter((session) =>
-    isWithinWindow(sessionDate(session), window),
+  return sessions.filter(
+    (session) =>
+      session.status === "completed" &&
+      isWithinWindow(sessionDate(session), window),
   );
 }
 
@@ -246,16 +263,38 @@ function latestCompletedSessionForTemplate(
   sessions: WorkoutSessionRow[],
 ) {
   return sessions
-    .filter((session) => session.templateId === templateId)
+    .filter(
+      (session) =>
+        session.status === "completed" && session.templateId === templateId,
+    )
     .sort(compareSessionsDesc)[0];
+}
+
+function lastPerformedSessionsByTemplateId(
+  data: DashboardStatisticsData,
+  indexes: DashboardStatisticsIndexes,
+) {
+  return buildLastPerformedSessionByTemplateId(
+    data.sessions,
+    new Set(
+      [...indexes.setCountBySessionId.entries()]
+        .filter(([, setCount]) => setCount > 0)
+        .map(([sessionId]) => sessionId),
+    ),
+  );
 }
 
 function toDashboardWorkoutDto(
   template: WorkoutTemplateRow,
   sessions: WorkoutSessionRow[],
   indexes: DashboardStatisticsIndexes,
+  lastPerformedSession: WorkoutSessionRow | undefined,
+  now: Date,
 ): DashboardWorkoutDto {
   const lastSession = latestCompletedSessionForTemplate(template.id, sessions);
+  const lastPerformedAt = lastPerformedSession
+    ? workoutSessionPerformedAt(lastPerformedSession)
+    : undefined;
 
   return {
     templateId: template.id,
@@ -266,28 +305,35 @@ function toDashboardWorkoutDto(
     lastValidSetCount: lastSession
       ? indexes.validSetCountBySessionId.get(lastSession.id) ?? 0
       : 0,
+    ...(lastPerformedAt
+      ? {
+          lastPerformedAt: lastPerformedAt.toISOString(),
+          lastPerformedLabel: dateLabel(lastPerformedAt, now),
+          daysSinceLastPerformed: daysSince(lastPerformedAt, now),
+        }
+      : {}),
     estimatedDurationMinutes: template.estimatedDurationMinutes,
   };
 }
 
 function suggestedTemplate(
   data: DashboardStatisticsData,
+  indexes: DashboardStatisticsIndexes,
 ): WorkoutTemplateRow | null {
+  const lastPerformedByTemplateId = lastPerformedSessionsByTemplateId(
+    data,
+    indexes,
+  );
+
   return (
     [...data.templates].sort((left, right) => {
-      const leftLastSession = latestCompletedSessionForTemplate(
-        left.id,
-        data.sessions,
-      );
-      const rightLastSession = latestCompletedSessionForTemplate(
-        right.id,
-        data.sessions,
-      );
+      const leftLastSession = lastPerformedByTemplateId.get(left.id);
+      const rightLastSession = lastPerformedByTemplateId.get(right.id);
       const leftTime = leftLastSession
-        ? sessionDate(leftLastSession).getTime()
+        ? workoutSessionPerformedAt(leftLastSession).getTime()
         : 0;
       const rightTime = rightLastSession
-        ? sessionDate(rightLastSession).getTime()
+        ? workoutSessionPerformedAt(rightLastSession).getTime()
         : 0;
 
       if (leftTime !== rightTime) {
@@ -377,7 +423,7 @@ async function fetchDashboardStatisticsData(
     .where(
       and(
         eq(workoutSessions.userId, userId),
-        eq(workoutSessions.status, "completed"),
+        inArray(workoutSessions.status, ["completed", "in_progress"]),
       ),
     )
     .orderBy(desc(workoutSessions.finishedAt), desc(workoutSessions.startedAt));
@@ -424,8 +470,13 @@ export async function getDashboard(
   const indexes = buildIndexes(data);
   const weekWindow = periodWindow("week", now);
   const weekSessions = completedSessionsInWindow(data.sessions, weekWindow);
-  const todayTemplate = suggestedTemplate(data);
+  const todayTemplate = suggestedTemplate(data, indexes);
+  const lastPerformedByTemplateId = lastPerformedSessionsByTemplateId(
+    data,
+    indexes,
+  );
   const recentWorkouts = [...data.sessions]
+    .filter((session) => session.status === "completed")
     .sort(compareSessionsDesc)
     .slice(0, RECENT_WORKOUT_LIMIT)
     .map((session) => ({
@@ -440,7 +491,13 @@ export async function getDashboard(
   return {
     greetingName: firstName(user.name),
     todayWorkout: todayTemplate
-      ? toDashboardWorkoutDto(todayTemplate, data.sessions, indexes)
+      ? toDashboardWorkoutDto(
+          todayTemplate,
+          data.sessions,
+          indexes,
+          lastPerformedByTemplateId.get(todayTemplate.id),
+          now,
+        )
       : null,
     weekSummary: {
       workoutsCompleted: weekSessions.length,

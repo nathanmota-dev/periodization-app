@@ -15,6 +15,9 @@ export const dashboardWorkoutSchema = z.object({
   focus: z.string(),
   exerciseCount: z.number().int().min(0),
   lastValidSetCount: z.number().int().min(0),
+  lastPerformedAt: z.string().optional(),
+  lastPerformedLabel: z.string().optional(),
+  daysSinceLastPerformed: z.number().int().min(0).optional(),
   estimatedDurationMinutes: z.number().int().min(0),
 });
 

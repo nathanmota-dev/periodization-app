@@ -1,7 +1,10 @@
 import type { WorkoutTemplateRow } from "@/lib/db/schema";
 
 import { fetchExerciseNameById } from "./exercise-visibility";
-import { fetchLastCompletedSessionsByTemplateId } from "./session-queries";
+import {
+  fetchLastCompletedSessionsByTemplateId,
+  fetchLastPerformedSessionsByTemplateId,
+} from "./session-queries";
 import { fetchSessionStats } from "./session-stats";
 import {
   fetchTemplateExerciseRows,
@@ -22,6 +25,8 @@ export async function fetchTemplateDtoData(
     userId,
     templateIds,
   );
+  const lastPerformedSessionByTemplateId =
+    await fetchLastPerformedSessionsByTemplateId(userId, templateIds);
   const sessionStatsBySessionId = await fetchSessionStats(
     [...lastSessionByTemplateId.values()].map((session) => session.id),
   );
@@ -32,6 +37,7 @@ export async function fetchTemplateDtoData(
     ),
     exerciseNameById,
     lastSessionByTemplateId,
+    lastPerformedSessionByTemplateId,
     sessionStatsBySessionId,
   };
 }

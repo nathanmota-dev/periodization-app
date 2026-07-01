@@ -28,6 +28,22 @@ function prLabel(prCount: number) {
   return `${prCount} ${pluralize(prCount, "PR", "PRs")}`;
 }
 
+function lastPerformedText(workout: DashboardWorkoutDto) {
+  if (workout.daysSinceLastPerformed === undefined) {
+    return "Nunca feito";
+  }
+
+  if (workout.daysSinceLastPerformed === 0) {
+    return "Feito hoje";
+  }
+
+  if (workout.daysSinceLastPerformed === 1) {
+    return "Feito ontem";
+  }
+
+  return `${workout.daysSinceLastPerformed} dias sem fazer`;
+}
+
 function TodayWorkoutCard({
   workout,
 }: {
@@ -65,6 +81,9 @@ function TodayWorkoutCard({
           </h3>
           <p className="mt-1 text-[16px] font-semibold text-[#b8bfce]">
             {workout.focus}
+          </p>
+          <p className="mt-1 text-[12px] font-bold text-[#8f98aa]">
+            {lastPerformedText(workout)}
           </p>
         </div>
 

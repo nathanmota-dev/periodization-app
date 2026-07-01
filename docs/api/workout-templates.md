@@ -35,6 +35,9 @@ type WorkoutTemplateDto = {
   exerciseCount: number;
   lastValidSetCount?: number;
   lastVolumeKg?: number;
+  lastPerformedAt?: string;
+  lastPerformedLabel?: string;
+  daysSinceLastPerformed?: number;
   exercises: TemplateExerciseDto[];
 };
 
@@ -72,6 +75,9 @@ type Response = {
     focus: string;
     exerciseCount: number;
     estimatedDurationMinutes: number;
+    lastPerformedAt?: string;
+    lastPerformedLabel?: string;
+    daysSinceLastPerformed?: number;
     lastValidSetCount?: number;
   }>;
 };
@@ -173,4 +179,6 @@ type Response = {
 - A ordem dos exercicios deve ser persistida.
 - O backend deve aceitar notas como "Top set + back-off", "Drop set final" e outros textos livres.
 - `lastValidSetCount` e `lastVolumeKg` devem usar a ultima sessao concluida daquele template.
+- `lastPerformedAt` deve usar a ultima sessao concluida ou em progresso daquele template que tenha pelo menos uma serie registrada.
+- Sessao iniciada sem nenhuma serie nao deve contar como treino realizado.
 - Deletar template nao deve apagar sessoes historicas ja concluidas.

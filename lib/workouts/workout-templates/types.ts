@@ -13,5 +13,6 @@ export type TemplateDtoData = {
   templateExercisesByTemplateId: Map<string, TemplateExerciseRow[]>;
   exerciseNameById: Map<string, string>;
   lastSessionByTemplateId: Map<string, WorkoutSessionRow>;
+  lastPerformedSessionByTemplateId: Map<string, WorkoutSessionRow>;
   sessionStatsBySessionId: Map<string, SessionStats>;
 };

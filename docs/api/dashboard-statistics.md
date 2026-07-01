@@ -20,6 +20,9 @@ type DashboardWorkoutDto = {
   focus: string;
   exerciseCount: number;
   lastValidSetCount: number;
+  lastPerformedAt?: string;
+  lastPerformedLabel?: string;
+  daysSinceLastPerformed?: number;
   estimatedDurationMinutes: number;
 };
 
@@ -100,7 +103,8 @@ type Response = {
 
 ## Regras
 
-- O treino do dia pode ser o proximo template sugerido ou `null`.
+- O treino do dia deve priorizar o template nunca feito ou feito ha mais tempo, usando sessoes com pelo menos uma serie registrada.
+- O treino do dia pode ser `null` quando o usuario nao tiver templates.
 - `recentWorkouts` deve retornar sessoes concluidas do usuario autenticado.
 - Series validas devem seguir a regra central de tipos de serie.
 - A distribuicao por grupo muscular deve usar exercicios das sessoes concluidas dentro do periodo.

@@ -47,6 +47,24 @@ function validSetCountLabel(validSetCount?: number) {
   return `${validSetCount} ${pluralize(validSetCount, "série", "séries")}`;
 }
 
+function lastPerformedValue(template: WorkoutTemplateListItem) {
+  const daysSinceLastPerformed = template.daysSinceLastPerformed;
+
+  if (daysSinceLastPerformed === undefined) {
+    return "Nunca";
+  }
+
+  if (daysSinceLastPerformed === 0) {
+    return "Hoje";
+  }
+
+  if (daysSinceLastPerformed === 1) {
+    return "Ontem";
+  }
+
+  return `${daysSinceLastPerformed}d`;
+}
+
 async function workoutTemplatesApiUrl() {
   const requestHeaders = await headers();
   const host =
@@ -139,11 +157,12 @@ function TemplateCard({
           <AppIcon className="h-5 w-5 text-[#aeb6c7]" name="arrowRight" />
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <div className="mt-4 grid grid-cols-2 gap-2 text-center">
           {[
             ["Exercícios", exerciseCountLabel(template.exerciseCount)],
-            ["Duração", `${template.estimatedDurationMinutes} min`],
+            ["Sem fazer", lastPerformedValue(template)],
             ["Últ. séries", validSetCountLabel(template.lastValidSetCount)],
+            ["Duração", `${template.estimatedDurationMinutes} min`],
           ].map(([label, value]) => (
             <div className="rounded-lg bg-[#111216] px-2 py-2" key={label}>
               <p className="text-[10px] text-[#8f98aa]">{label}</p>

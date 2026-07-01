@@ -1,6 +1,8 @@
 import type { WorkoutTemplateRow } from "@/lib/db/schema";
 
 import type { WorkoutTemplateDto } from "../dtos";
+import { dateLabel } from "./date-label";
+import { daysSince, workoutSessionPerformedAt } from "./last-performed";
 import { toTemplateExerciseDto } from "./to-template-exercise-dto";
 import type { TemplateDtoData } from "./types";
 
@@ -14,6 +16,12 @@ export function toWorkoutTemplateDto(
   const lastSessionStats = lastSession
     ? data.sessionStatsBySessionId.get(lastSession.id)
     : undefined;
+  const lastPerformedSession =
+    data.lastPerformedSessionByTemplateId.get(template.id);
+  const lastPerformedAt = lastPerformedSession
+    ? workoutSessionPerformedAt(lastPerformedSession)
+    : undefined;
+  const now = new Date();
 
   return {
     id: template.id,
@@ -26,6 +34,13 @@ export function toWorkoutTemplateDto(
       ? {
           lastValidSetCount: lastSessionStats.validSetCount,
           lastVolumeKg: lastSessionStats.volumeKg,
+        }
+      : {}),
+    ...(lastPerformedAt
+      ? {
+          lastPerformedAt: lastPerformedAt.toISOString(),
+          lastPerformedLabel: dateLabel(lastPerformedAt, now),
+          daysSinceLastPerformed: daysSince(lastPerformedAt, now),
         }
       : {}),
     exercises: templateExerciseRows.map((templateExercise) =>

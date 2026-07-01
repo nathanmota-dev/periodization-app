@@ -38,6 +38,9 @@ export const workoutTemplateDtoSchema = z.object({
   exerciseCount: z.number().int().min(0),
   lastValidSetCount: z.number().int().min(0).optional(),
   lastVolumeKg: z.number().min(0).optional(),
+  lastPerformedAt: z.string().optional(),
+  lastPerformedLabel: z.string().optional(),
+  daysSinceLastPerformed: z.number().int().min(0).optional(),
   exercises: z.array(templateExerciseDtoSchema),
 });
 
