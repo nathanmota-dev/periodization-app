@@ -1228,5 +1228,35 @@
     "muscleGroup": "Abdomen",
     "equipment": "Banco",
     "movementPattern": "trunk_flexion"
+  },
+  {
+    "name": "Puxada alta supinada unilateral na maquina",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "vertical_pull"
+  },
+  {
+    "name": "Remada supinada na maquina",
+    "muscleGroup": "Costas",
+    "equipment": "Maquina",
+    "movementPattern": "horizontal_pull"
+  },
+  {
+    "name": "Rosca martelo unilateral com halter",
+    "muscleGroup": "Biceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_flexion"
+  },
+  {
+    "name": "Triceps frances unilateral com halter",
+    "muscleGroup": "Triceps",
+    "equipment": "Halteres",
+    "movementPattern": "elbow_extension"
+  },
+  {
+    "name": "Adutor na maquina",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Maquina",
+    "movementPattern": "hip_adduction"
   }
 ]
