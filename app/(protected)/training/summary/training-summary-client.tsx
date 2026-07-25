@@ -33,7 +33,7 @@ export function TrainingSummaryClient({
     session.exercises.map((exercise) => buildExerciseSummary(exercise, 0));
 
   return (
-    <div className="px-4 pb-28 pt-7">
+    <div className="px-4 pb-28 pt-7 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
       <header className="text-center">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#35bd91] text-[#071018] shadow-[0_0_34px_rgba(49,196,141,0.3)]">
           <AppIcon className="h-7 w-7" name="check" strokeWidth={3} />
@@ -99,12 +99,12 @@ export function TrainingSummaryClient({
         </div>
       </SurfaceCard>
 
-      <section className="mt-6">
+      <section className="mt-6 lg:mt-8">
         <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
           Resumo por exercicio
         </h2>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
           {summaryByExercise.map((exercise) => (
             <SurfaceCard
               className="flex items-center justify-between px-4 py-3"

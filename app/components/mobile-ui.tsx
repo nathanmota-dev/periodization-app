@@ -6,6 +6,7 @@ export function cn(...classes: Array<string | false | null | undefined>) {
 }
 
 type NavKey = "dashboard" | "workouts" | "exercise" | "history" | "profile";
+type ShellNavKey = NavKey | "stats";
 
 type IconName =
   | "home"
@@ -48,28 +49,117 @@ export function MobileShell({
   children,
   className,
 }: {
-  activeNav: NavKey;
+  activeNav: ShellNavKey;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <main className="min-h-dvh bg-[#020306] text-white sm:bg-[radial-gradient(circle_at_top,#111827_0,#020306_54%)]">
+    <main className="min-h-dvh bg-[#020306] text-white sm:bg-[radial-gradient(circle_at_top,#111827_0,#020306_54%)] lg:p-6">
       <div
         className={cn(
-          "relative mx-auto min-h-dvh w-full max-w-[390px] overflow-hidden border-x border-[#202127] bg-[#07080b] shadow-2xl",
+          "relative mx-auto min-h-dvh w-full max-w-[390px] overflow-hidden border-x border-[#202127] bg-[#07080b] shadow-2xl lg:flex lg:min-h-[calc(100dvh-3rem)] lg:max-w-[1440px] lg:rounded-[28px] lg:border lg:border-[#242832] lg:shadow-[0_24px_90px_rgba(0,0,0,0.42)]",
           className,
         )}
       >
-        {children}
-        <BottomNav activeNav={activeNav} />
+        <DesktopSidebar activeNav={activeNav} />
+        <div className="relative min-w-0 flex-1 bg-[#07080b] lg:min-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+          {children}
+        </div>
+        <BottomNav activeNav={activeNav === "stats" ? "dashboard" : activeNav} />
       </div>
     </main>
   );
 }
 
+function DesktopSidebar({ activeNav }: { activeNav: ShellNavKey }) {
+  return (
+    <aside className="hidden w-[248px] shrink-0 flex-col border-r border-[#242832] bg-[#0b0d12] px-5 py-6 lg:flex">
+      <Link className="flex items-center gap-3" href="/dashboard">
+        <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#214e9d] bg-[#0d1c3a] text-[#2f7bff] shadow-[0_0_28px_rgba(47,123,255,0.2)]">
+          <AppIcon className="h-6 w-6" name="dumbbell" />
+        </span>
+        <span>
+          <span className="block text-[15px] font-black tracking-[-0.03em]">
+            Periodization
+          </span>
+          <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-[#70798b]">
+            Logbook
+          </span>
+        </span>
+      </Link>
+
+      <div className="mt-10 flex-1 space-y-8">
+        <div>
+          <p className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.2em] text-[#626b7d]">
+            Visão geral
+          </p>
+          <div className="space-y-1">
+            <DesktopNavItem active={activeNav === "dashboard"} item={navItems[0]!} />
+            <DesktopNavItem
+              active={activeNav === "stats"}
+              item={{ href: "/stats", icon: "chart", key: "dashboard", label: "Estatísticas" }}
+            />
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.2em] text-[#626b7d]">
+            Treinamento
+          </p>
+          <div className="space-y-1">
+            {navItems.slice(1, 4).map((item) => (
+              <DesktopNavItem active={activeNav === item.key} item={item} key={item.key} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-[#242832] pt-5">
+        <DesktopNavItem
+          active={activeNav === "profile"}
+          item={navItems[4]!}
+        />
+        <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#11141b] px-3 py-3">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#17284a] text-xs font-black text-[#7eacff]">
+            N
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-xs font-black text-[#d9deea]">Seu treino</p>
+            <p className="truncate text-[11px] text-[#70798b]">Foco em progresso</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function DesktopNavItem({
+  active,
+  item,
+}: {
+  active: boolean;
+  item: { href: string; icon: IconName; key: NavKey; label: string };
+}) {
+  return (
+    <Link
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold transition-colors",
+        active
+          ? "bg-[#17284a] text-white shadow-[inset_3px_0_0_#2f7bff]"
+          : "text-[#9fa7b8] hover:bg-[#151922] hover:text-white",
+      )}
+      href={item.href}
+    >
+      <AppIcon className="h-[19px] w-[19px]" name={item.icon} />
+      <span>{item.label}</span>
+    </Link>
+  );
+}
+
 export function BottomNav({ activeNav }: { activeNav: NavKey }) {
   return (
-    <nav className="fixed bottom-0 left-1/2 z-50 flex h-[74px] w-full max-w-[390px] -translate-x-1/2 items-center justify-around border-t border-[#24262d] bg-[#07080b]/95 px-2 shadow-[0_-18px_36px_rgba(0,0,0,0.42)] backdrop-blur">
+    <nav className="fixed bottom-0 left-1/2 z-50 flex h-[74px] w-full max-w-[390px] -translate-x-1/2 items-center justify-around border-t border-[#24262d] bg-[#07080b]/95 px-2 shadow-[0_-18px_36px_rgba(0,0,0,0.42)] backdrop-blur lg:hidden">
       {navItems.map((item) => {
         const active = item.key === activeNav;
 
@@ -94,8 +184,8 @@ export function BottomNav({ activeNav }: { activeNav: NavKey }) {
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-dvh bg-[#020306] text-white sm:bg-[radial-gradient(circle_at_top,#111827_0,#020306_54%)]">
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[390px] flex-col overflow-hidden border-x border-[#202127] bg-[#07080b] px-5 py-7 shadow-2xl">
+    <main className="min-h-dvh bg-[#020306] text-white sm:bg-[radial-gradient(circle_at_top,#111827_0,#020306_54%)] lg:p-6">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[390px] flex-col overflow-hidden border-x border-[#202127] bg-[#07080b] px-5 py-7 shadow-2xl lg:min-h-[calc(100dvh-3rem)] lg:max-w-[1200px] lg:rounded-[28px] lg:border lg:border-[#242832] lg:px-12 lg:py-10 lg:shadow-[0_24px_90px_rgba(0,0,0,0.42)]">
         <div className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-[#2f7bff]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -left-20 h-52 w-52 rounded-full bg-[#35bd91]/10 blur-3xl" />
         {children}

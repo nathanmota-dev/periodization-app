@@ -15,8 +15,8 @@ const muscleSets = [
 
 export default function Stats() {
   return (
-    <MobileShell activeNav="dashboard">
-      <div className="px-4 pb-28 pt-5">
+    <MobileShell activeNav="stats">
+      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
         <header className="flex items-center justify-between">
           <div>
             <h1 className="text-[25px] font-black leading-7 tracking-[-0.06em]">
@@ -56,7 +56,8 @@ export default function Stats() {
           </SurfaceCard>
         </section>
 
-        <SurfaceCard className="mt-5 overflow-hidden bg-[#08090c] px-3 py-4">
+        <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <SurfaceCard className="mt-5 overflow-hidden bg-[#08090c] px-3 py-4 lg:mt-8">
           <div className="mb-3 flex items-center justify-between px-1">
             <h2 className="text-[18px] font-black">Séries válidas semanais</h2>
             <span className="text-xs font-black text-[#35bd91]">+12%</span>
@@ -99,7 +100,7 @@ export default function Stats() {
           </svg>
         </SurfaceCard>
 
-        <section className="mt-6">
+        <section className="mt-6 lg:mt-8">
           <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
             Séries por grupo
           </h2>
@@ -130,6 +131,7 @@ export default function Stats() {
           <h2 className="mt-2 text-[18px] font-black">Mesa Flexora</h2>
           <p className="mt-1 font-mono text-[15px] font-black">80 kg × 6</p>
         </SurfaceCard>
+        </div>
       </div>
     </MobileShell>
   );

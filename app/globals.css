@@ -210,3 +210,28 @@ a {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--border-strong);
 }
+
+@media (min-width: 1024px) {
+    .desktop-action-bar {
+        position: fixed;
+        z-index: 40;
+        right: max(24px, calc((100vw - 1440px) / 2));
+        bottom: 0;
+        left: calc(max(24px, (100vw - 1440px) / 2) + 248px);
+        width: auto;
+        max-width: none;
+        margin: 0;
+        transform: none;
+        border-top: 1px solid var(--border-muted);
+        background: rgba(7, 8, 11, 0.94);
+        padding: 12px max(24px, calc((100vw - 1440px) / 2)) 20px;
+        box-shadow: 0 -24px 42px rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(18px);
+    }
+}
+
+@media (max-width: 1023px) {
+    .desktop-action-bar {
+        position: fixed;
+    }
+}

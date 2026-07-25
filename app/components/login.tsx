@@ -43,23 +43,28 @@ export function Login() {
 
   return (
     <AuthShell>
-      <div className="relative z-10 flex min-h-[calc(100dvh-56px)] flex-col">
-        <header className="pt-4">
+      <div className="relative z-10 flex min-h-[calc(100dvh-56px)] flex-col lg:justify-center">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-24">
+          <header className="pt-4 lg:pt-0">
           <div className="grid h-14 w-14 place-items-center rounded-2xl border border-[#214e9d] bg-[#0d1c3a] text-[#2f7bff] shadow-[0_0_34px_rgba(47,123,255,0.22)]">
             <AppIcon className="h-8 w-8" name="dumbbell" />
           </div>
-          <h1 className="mt-6 text-[34px] font-black leading-9 tracking-[-0.08em]">
+          <h1 className="mt-6 text-[34px] font-black leading-9 tracking-[-0.08em] lg:text-[58px] lg:leading-[1.02]">
             Entre no seu
             <br />
             logbook.
           </h1>
-          <p className="mt-3 max-w-[280px] text-[15px] leading-6 text-[#aeb6c7]">
+          <p className="mt-3 max-w-[280px] text-[15px] leading-6 text-[#aeb6c7] lg:max-w-[420px] lg:text-[17px] lg:leading-7">
             Treinos rápidos, histórico claro e progressão sem fricção no meio
             da academia.
           </p>
-        </header>
+          <div className="mt-8 hidden items-center gap-3 text-xs font-black uppercase tracking-[0.18em] text-[#626b7d] lg:flex">
+            <span className="h-px w-12 bg-[#2f7bff]" />
+            Progressão consistente, uma sessão por vez
+          </div>
+          </header>
 
-        <SurfaceCard className="mt-10 px-4 py-5">
+        <SurfaceCard className="mt-10 px-4 py-5 lg:mt-0 lg:px-6 lg:py-7">
           <p className="text-xs font-black uppercase tracking-[0.22em] text-[#2f7bff]">
             Acesso
           </p>
@@ -80,8 +85,9 @@ export function Login() {
             {isSigningIn ? "Conectando..." : "Continuar com Google"}
           </button>
         </SurfaceCard>
+        </div>
 
-        <div className="mt-auto pb-1 pt-8 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#626b7d]">
+        <div className="mt-auto pb-1 pt-8 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#626b7d] lg:mt-16">
           Periodization Logbook
         </div>
       </div>

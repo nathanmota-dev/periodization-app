@@ -31,18 +31,20 @@ export default async function Profile() {
 
   return (
     <MobileShell activeNav="profile">
-      <div className="px-4 pb-28 pt-6">
-        <header className="text-center">
-          <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl border border-[#214e9d] bg-[#0d1c3a] text-[28px] font-black text-[#2f7bff]">
+      <div className="px-4 pb-28 pt-6 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
+        <header className="text-center lg:flex lg:items-center lg:gap-5 lg:text-left">
+          <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl border border-[#214e9d] bg-[#0d1c3a] text-[28px] font-black text-[#2f7bff] lg:mx-0">
             {user.initials}
           </div>
-          <h1 className="mt-4 text-[25px] font-black leading-7 tracking-[-0.06em]">
+          <div className="lg:min-w-0">
+          <h1 className="mt-4 text-[25px] font-black leading-7 tracking-[-0.06em] lg:mt-0 lg:text-[30px]">
             {user.name}
           </h1>
           <p className="mt-1 text-sm text-[#aeb6c7]">{user.email}</p>
+          </div>
         </header>
 
-        <section className="mt-6 grid grid-cols-3 gap-2">
+        <section className="mt-6 grid grid-cols-3 gap-2 lg:mt-8 lg:max-w-[680px] lg:gap-3">
           {profileTotals.map(([value, label]) => (
             <SurfaceCard className="px-3 py-4 text-center" key={label}>
               <p className="text-[25px] font-black leading-none tracking-[-0.05em]">
@@ -55,7 +57,7 @@ export default async function Profile() {
           ))}
         </section>
 
-        <SurfaceCard className="mt-5 border-l-[3px] border-l-[#2f7bff] bg-[#08090c] px-4 py-4">
+        <SurfaceCard className="mt-5 border-l-[3px] border-l-[#2f7bff] bg-[#08090c] px-4 py-4 lg:mt-8 lg:max-w-[680px]">
           <div className="flex items-center justify-between gap-4">
             <div>
               <MiniLabel className="text-[#2f7bff]">Relatório</MiniLabel>
@@ -73,7 +75,7 @@ export default async function Profile() {
           </div>
         </SurfaceCard>
 
-        <section className="mt-6">
+        <section className="mt-6 lg:max-w-[680px]">
           <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
             Preferências
           </h2>

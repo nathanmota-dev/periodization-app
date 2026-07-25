@@ -177,7 +177,7 @@ function TemplateCard({
 
 function EmptyTemplatesCard() {
   return (
-    <SurfaceCard className="px-4 py-5 text-center">
+    <SurfaceCard className="px-4 py-5 text-center lg:col-span-2 xl:col-span-3">
       <AppIcon className="mx-auto h-5 w-5 text-[#aeb6c7]" name="plus" />
       <h2 className="mt-3 text-[17px] font-black uppercase">
         Nenhum treino criado
@@ -200,7 +200,7 @@ export default async function Workouts() {
 
   return (
     <MobileShell activeNav="workouts">
-      <div className="px-4 pb-28 pt-5">
+      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
         <header className="flex items-start justify-between">
           <div>
             <h1 className="text-[25px] font-black leading-7 tracking-[-0.06em]">
@@ -221,11 +221,11 @@ export default async function Workouts() {
 
         <ActiveSessionCard activeSession={activeSession} />
 
-        <div className="my-5 flex justify-center">
-          <hr className="p-2 text-zinc-300" />
+        <div className="my-5 flex justify-center lg:my-8">
+          <hr className="w-full border-t border-[#24262d]" />
         </div>
 
-        <section className="space-y-3">
+        <section className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 xl:grid-cols-3">
           {templates.length > 0 ? (
             templates.map((template, index) => (
               <TemplateCard

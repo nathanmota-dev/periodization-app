@@ -293,7 +293,7 @@ export default async function ExerciseProgressPage({
 
   return (
     <MobileShell activeNav="exercise">
-      <header className="flex h-[77px] items-center gap-3 border-b border-[#23242a] px-4">
+      <header className="flex h-[77px] items-center gap-3 border-b border-[#23242a] px-4 lg:mx-auto lg:max-w-[1180px] lg:border-b-0 lg:px-10 lg:pt-10">
         <Link
           aria-label="Voltar"
           className="grid h-8 w-8 place-items-center rounded-full bg-[#26272d] text-[#aeb6c7]"
@@ -312,7 +312,7 @@ export default async function ExerciseProgressPage({
         </div>
       </header>
 
-      <div className="px-4 pb-28 pt-5">
+      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-5">
         <section className="grid grid-cols-3 gap-2">
           <SurfaceCard className="px-3 py-4">
             <div className="flex items-center gap-1.5 text-[#c77dff]">
@@ -349,7 +349,8 @@ export default async function ExerciseProgressPage({
           </SurfaceCard>
         </section>
 
-        <section className="mt-7">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)] lg:items-start lg:gap-6">
+        <section className="mt-7 lg:mt-8">
           <div className="flex items-center justify-between">
             <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
               Progressão
@@ -373,7 +374,7 @@ export default async function ExerciseProgressPage({
           <ProgressChart chart={progress.chart} metric={metric} />
         </section>
 
-        <section className="mt-7">
+        <section className="mt-7 lg:mt-8">
           <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
             Histórico Recente
           </h2>
@@ -438,6 +439,7 @@ export default async function ExerciseProgressPage({
             )}
           </div>
         </section>
+        </div>
       </div>
     </MobileShell>
   );

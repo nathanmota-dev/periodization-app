@@ -29,7 +29,7 @@ export default async function SessionDetailPage({
 
   return (
     <MobileShell activeNav="history">
-      <div className="px-4 pb-28 pt-5">
+      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
         <header className="flex items-center gap-3">
           <Link
             className="grid h-9 w-9 place-items-center rounded-full bg-[#26272d] text-[#aeb6c7]"
@@ -66,7 +66,7 @@ export default async function SessionDetailPage({
           ))}
         </section>
 
-        <section className="mt-6 space-y-4">
+        <section className="mt-6 space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
           {session.exercises.map((exercise) => (
             <SurfaceCard className="overflow-hidden bg-[#08090c]" key={exercise.id}>
               <div className="flex items-center justify-between border-b border-[#24262d] px-4 py-3">

@@ -9,7 +9,7 @@ import {
 export default function ProgressIndexPage() {
   return (
     <MobileShell activeNav="exercise">
-      <div className="px-4 pb-28 pt-6">
+      <div className="px-4 pb-28 pt-6 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
         <header className="flex items-center gap-3">
           <Link
             aria-label="Voltar"

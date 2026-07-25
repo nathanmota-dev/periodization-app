@@ -145,10 +145,20 @@ export default async function Exercise({
 
   return (
     <MobileShell activeNav="exercise">
-      <div className="px-4 pb-28 pt-5">
-        <h1 className="text-[24px] font-black leading-7 tracking-[-0.06em]">
+      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
+        <header className="lg:flex lg:items-end lg:justify-between">
+        <div>
+        <h1 className="text-[24px] font-black leading-7 tracking-[-0.06em] lg:text-[30px]">
           Exercícios
         </h1>
+        <p className="mt-1 hidden text-sm text-[#aeb6c7] lg:block">
+          Encontre um movimento e acompanhe sua evolução.
+        </p>
+        </div>
+        <span className="hidden rounded-full border border-[#2a2c33] bg-[#11141b] px-3 py-1.5 text-xs font-black uppercase tracking-wide text-[#8f98aa] lg:inline-flex">
+          {data.exercises.length} encontrados
+        </span>
+        </header>
 
         <form action="/exercise" className="mt-5 flex gap-2">
           {muscleGroup ? (
@@ -186,16 +196,17 @@ export default async function Exercise({
               )}
               href={filter.href}
               key={filter.label}
+              style={filter.active ? { color: "#07080b" } : undefined}
             >
               {filter.label}
             </Link>
           ))}
         </div>
 
-        <section className="mt-5 space-y-4">
+        <section className="mt-5 space-y-4 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3">
           {data.exercises.length > 0 ? (
             data.exercises.map((exercise) => (
-              <div className="flex items-center gap-3" key={exercise.id}>
+              <div className="flex items-center gap-3 lg:rounded-xl lg:border lg:border-[#282a31] lg:bg-[#101116] lg:px-4 lg:py-3" key={exercise.id}>
                 <Link
                   className="flex min-w-0 flex-1 items-center gap-4"
                   href={`/progress/${exercise.id}`}

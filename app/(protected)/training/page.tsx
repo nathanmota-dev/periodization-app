@@ -17,7 +17,7 @@ export default async function Training() {
       {data.session ? (
         <TrainingClient initialSession={data.session} />
       ) : (
-        <div className="px-4 pb-28 pt-8">
+        <div className="px-4 pb-28 pt-8 lg:mx-auto lg:max-w-[900px] lg:px-10 lg:pb-12 lg:pt-10">
           <header>
             <h1 className="text-[24px] font-black leading-7 tracking-[-0.06em]">
               Treino ativo

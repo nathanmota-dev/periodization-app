@@ -171,8 +171,8 @@ export default async function Dashboard() {
 
   return (
     <MobileShell activeNav="dashboard">
-      <div className="px-5 pb-28 pt-8">
-        <header>
+      <div className="px-5 pb-28 pt-8 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
+        <header className="lg:flex lg:items-end lg:justify-between">
           <h1 className="text-[23px] font-black leading-7 tracking-[-0.05em] text-white">
             Bom dia, {dashboard.greetingName}
           </h1>
@@ -181,7 +181,8 @@ export default async function Dashboard() {
           </p>
         </header>
 
-        <section className="mt-7">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] lg:gap-6">
+        <section className="mt-7 lg:mt-8">
           <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
             Treino de Hoje
           </h2>
@@ -189,7 +190,7 @@ export default async function Dashboard() {
           <TodayWorkoutCard workout={dashboard.todayWorkout} />
         </section>
 
-        <section className="mt-6 grid grid-cols-2 gap-3">
+        <section className="mt-6 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-1">
           <SurfaceCard className="px-4 py-4">
             <div className="flex items-center gap-2 text-[#aeb6c7]">
               <AppIcon className="h-4 w-4" name="pulse" />
@@ -220,8 +221,9 @@ export default async function Dashboard() {
             </div>
           </SurfaceCard>
         </section>
+        </div>
 
-        <section className="mt-7">
+        <section className="mt-7 lg:mt-10">
           <div className="flex items-center justify-between">
             <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
               Últimos Treinos
@@ -235,7 +237,7 @@ export default async function Dashboard() {
             </Link>
           </div>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {dashboard.recentWorkouts.length > 0 ? (
               dashboard.recentWorkouts.map((workout) => (
                 <RecentWorkoutCard

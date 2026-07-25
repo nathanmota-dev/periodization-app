@@ -109,7 +109,7 @@ function EditableSetRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-[74px_78px_78px_48px] items-center border-b border-[#24262d] px-3 py-3 last:border-b-0",
+        "grid grid-cols-[74px_78px_78px_48px] items-center border-b border-[#24262d] px-3 py-3 last:border-b-0 lg:grid-cols-[110px_minmax(160px,1fr)_minmax(160px,1fr)_64px] lg:px-5",
         isSelected && "bg-[#191a20]",
       )}
       onClick={onSelect}
@@ -143,7 +143,7 @@ function EditableSetRow({
       </div>
 
       <input
-        className="mx-auto h-10 w-16 rounded border border-[#30323a] bg-[#07080b] px-2 text-center text-[15px] font-black outline-none focus:border-white"
+        className="mx-auto h-10 w-16 rounded border border-[#30323a] bg-[#07080b] px-2 text-center text-[15px] font-black outline-none focus:border-white lg:h-11 lg:w-full"
         disabled={isPending}
         inputMode="decimal"
         onBlur={(event) => commitNumericField("loadKg", event.target.value)}
@@ -152,7 +152,7 @@ function EditableSetRow({
       />
 
       <input
-        className="mx-auto h-10 w-16 rounded border border-[#30323a] bg-[#07080b] px-2 text-center text-[15px] font-black outline-none focus:border-white"
+        className="mx-auto h-10 w-16 rounded border border-[#30323a] bg-[#07080b] px-2 text-center text-[15px] font-black outline-none focus:border-white lg:h-11 lg:w-full"
         disabled={isPending}
         inputMode="numeric"
         onBlur={(event) => commitNumericField("reps", event.target.value)}
@@ -437,7 +437,7 @@ export function TrainingClient({ initialSession }: TrainingClientProps) {
 
   return (
     <>
-      <header className="flex h-[69px] items-center justify-between border-b border-[#23242a] px-4">
+      <header className="flex h-[69px] items-center justify-between border-b border-[#23242a] px-4 lg:mx-auto lg:max-w-[1180px] lg:border-b-0 lg:px-10 lg:pt-8">
         <div className="flex items-center gap-3">
           <h1 className="text-[19px] font-black uppercase leading-none tracking-[-0.04em]">
             {session.templateName}
@@ -458,7 +458,7 @@ export function TrainingClient({ initialSession }: TrainingClientProps) {
         </button>
       </header>
 
-      <div className="px-4 pb-48 pt-4">
+      <div className="px-4 pb-48 pt-4 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-36 lg:pt-4">
         <section className="relative">
           <div className="pr-12">
             <p className="text-xs font-black uppercase tracking-wide text-[#2f7bff]">
@@ -534,8 +534,8 @@ export function TrainingClient({ initialSession }: TrainingClientProps) {
           </button>
         </div>
 
-        <section className="mt-5 overflow-hidden rounded-xl border border-[#282a31] bg-[#111216]">
-          <div className="grid grid-cols-[74px_78px_78px_48px] border-b border-[#282a31] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-[#aeb6c7]">
+        <section className="mt-5 overflow-hidden rounded-xl border border-[#282a31] bg-[#111216] lg:mx-auto lg:max-w-[900px]">
+          <div className="grid grid-cols-[74px_78px_78px_48px] border-b border-[#282a31] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-[#aeb6c7] lg:grid-cols-[110px_minmax(160px,1fr)_minmax(160px,1fr)_64px] lg:px-5">
             <span>Tipo</span>
             <span>Carga</span>
             <span>Reps</span>
@@ -560,8 +560,8 @@ export function TrainingClient({ initialSession }: TrainingClientProps) {
           )}
         </section>
 
-        <SurfaceCard className="mt-4 px-4 py-4">
-          <div className="grid grid-cols-[88px_1fr_1fr] gap-2">
+        <SurfaceCard className="mt-4 px-4 py-4 lg:mx-auto lg:max-w-[900px]">
+          <div className="grid grid-cols-[88px_1fr_1fr] gap-2 lg:grid-cols-[150px_1fr_1fr]">
             <label className="grid gap-1">
               <span className="text-[10px] font-black uppercase text-[#aeb6c7]">
                 Tipo
@@ -637,7 +637,7 @@ export function TrainingClient({ initialSession }: TrainingClientProps) {
           </div>
         </SurfaceCard>
 
-        <section className="mt-4">
+        <section className="mt-4 lg:mx-auto lg:max-w-[900px]">
           <div className="mb-2 flex items-center justify-between">
             <label
               className="text-[12px] font-black uppercase tracking-wide text-[#d9deea]"
@@ -681,7 +681,7 @@ export function TrainingClient({ initialSession }: TrainingClientProps) {
           </p>
         ) : null}
 
-        <SurfaceCard className="mt-4 border-l-[3px] border-l-[#2f7bff] bg-[#08090c] px-4 py-4">
+        <SurfaceCard className="mt-4 border-l-[3px] border-l-[#2f7bff] bg-[#08090c] px-4 py-4 lg:mx-auto lg:max-w-[900px]">
           <MiniLabel className="text-[#2f7bff]">Resumo do exercicio</MiniLabel>
           <div className="mt-2 flex items-center justify-between gap-3">
             <div>
@@ -703,7 +703,7 @@ export function TrainingClient({ initialSession }: TrainingClientProps) {
         </SurfaceCard>
       </div>
 
-      <div className="fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 shadow-[0_-24px_42px_rgba(49,196,141,0.16)]">
+      <div className="desktop-action-bar fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 shadow-[0_-24px_42px_rgba(49,196,141,0.16)] lg:sticky lg:bottom-0 lg:left-auto lg:mx-auto lg:max-w-[1180px] lg:translate-x-0 lg:bg-[#07080b] lg:px-10 lg:pb-5 lg:pt-4">
         <button
           className="flex h-[53px] w-full items-center justify-center gap-3 rounded bg-[#35bd91] text-[16px] font-black uppercase text-[#071018] disabled:opacity-60"
           disabled={isPending}

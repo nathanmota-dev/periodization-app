@@ -272,7 +272,7 @@ export function WorkoutTemplateForm({
 
   return (
     <MobileShell activeNav="workouts">
-      <form className="px-4 pb-44 pt-5" id={formId} onSubmit={handleSubmit}>
+      <form className="px-4 pb-44 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-36 lg:pt-10" id={formId} onSubmit={handleSubmit}>
         <header className="flex items-center gap-3">
           <Link
             className="grid h-9 w-9 place-items-center rounded-full bg-[#26272d] text-[#aeb6c7]"
@@ -290,7 +290,8 @@ export function WorkoutTemplateForm({
           </div>
         </header>
 
-        <SurfaceCard className="mt-5 px-4 py-4">
+        <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <SurfaceCard className="mt-5 px-4 py-4 lg:mt-0">
           <label className="block text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
             Nome do treino
           </label>
@@ -325,7 +326,7 @@ export function WorkoutTemplateForm({
           />
         </SurfaceCard>
 
-        <section className="mt-6">
+        <section className="mt-6 lg:mt-0">
           <div className="flex items-center justify-between">
             <h2 className="text-[20px] font-black tracking-[-0.04em]">
               Exercicios
@@ -519,6 +520,7 @@ export function WorkoutTemplateForm({
             )}
           </div>
         </section>
+        </div>
 
         {error ? (
           <p className="mt-4 rounded border border-[#5d2f35] bg-[#241115] px-3 py-2 text-sm font-semibold text-[#ff9aa5]">
@@ -527,7 +529,7 @@ export function WorkoutTemplateForm({
         ) : null}
       </form>
 
-      <div className="fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3">
+      <div className="desktop-action-bar fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 lg:sticky lg:bottom-0 lg:left-auto lg:mx-auto lg:max-w-[1180px] lg:translate-x-0 lg:bg-[#07080b] lg:px-10 lg:pb-5 lg:pt-4">
         <button
           className="flex h-[53px] w-full items-center justify-center gap-3 rounded bg-[#35bd91] text-[15px] font-black uppercase text-[#071018] disabled:opacity-60"
           disabled={isSaving || exercises.length === 0}

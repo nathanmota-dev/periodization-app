@@ -36,7 +36,7 @@ export default async function History({
 
   return (
     <MobileShell activeNav="history">
-      <div className="px-4 pb-28 pt-5">
+      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
         <header className="flex items-start justify-between">
           <div>
             <h1 className="text-[25px] font-black leading-7 tracking-[-0.06em]">
@@ -88,13 +88,14 @@ export default async function History({
               )}
               href={historyHref(value as "7d" | "30d" | "month" | "all")}
               key={value}
+              style={normalizedPeriod === value ? { color: "#07080b" } : undefined}
             >
               {label}
             </Link>
           ))}
         </div>
 
-        <section className="mt-5 space-y-3">
+        <section className="mt-5 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
           {data.sessions.length > 0 ? (
             data.sessions.map((session) => (
               <Link href={`/history/${session.id}`} key={session.id}>

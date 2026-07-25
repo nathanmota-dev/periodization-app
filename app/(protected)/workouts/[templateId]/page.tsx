@@ -36,7 +36,7 @@ export default async function WorkoutTemplateDetailPage({
 
   return (
     <MobileShell activeNav="workouts">
-      <div className="px-4 pb-44 pt-5">
+      <div className="px-4 pb-44 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-36 lg:pt-10">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -119,7 +119,7 @@ export default async function WorkoutTemplateDetailPage({
             Exercicios planejados
           </h2>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
             {template.exercises.map((exercise, index) => (
               <SurfaceCard className="px-3 py-3" key={exercise.id}>
                 <div className="flex items-start gap-3">
@@ -148,7 +148,7 @@ export default async function WorkoutTemplateDetailPage({
         </section>
       </div>
 
-      <div className="fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 shadow-[0_-24px_42px_rgba(47,123,255,0.14)]">
+      <div className="desktop-action-bar fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 shadow-[0_-24px_42px_rgba(47,123,255,0.14)] lg:sticky lg:bottom-0 lg:left-auto lg:mx-auto lg:max-w-[1180px] lg:translate-x-0 lg:bg-[#07080b] lg:px-10 lg:pb-5 lg:pt-4">
         <StartWorkoutButton
           className="flex h-[53px] w-full items-center justify-center gap-3 rounded bg-[#3268df] text-[15px] font-black uppercase text-[#071018] disabled:opacity-60"
           templateId={template.id}
