@@ -1,6 +1,6 @@
 import type { WorkoutTemplateRow } from "@/lib/db/schema";
 
-import { fetchExerciseNameById } from "./exercise-visibility";
+import { fetchExerciseInfoById } from "./exercise-visibility";
 import {
   fetchLastCompletedSessionsByTemplateId,
   fetchLastPerformedSessionsByTemplateId,
@@ -18,7 +18,7 @@ export async function fetchTemplateDtoData(
 ): Promise<TemplateDtoData> {
   const templateIds = templates.map((template) => template.id);
   const templateExerciseRows = await fetchTemplateExerciseRows(templateIds);
-  const exerciseNameById = await fetchExerciseNameById(
+  const exerciseInfoById = await fetchExerciseInfoById(
     templateExerciseRows.map((templateExercise) => templateExercise.exerciseId),
   );
   const lastSessionByTemplateId = await fetchLastCompletedSessionsByTemplateId(
@@ -35,7 +35,7 @@ export async function fetchTemplateDtoData(
     templateExercisesByTemplateId: groupTemplateExercisesByTemplateId(
       templateExerciseRows,
     ),
-    exerciseNameById,
+    exerciseInfoById,
     lastSessionByTemplateId,
     lastPerformedSessionByTemplateId,
     sessionStatsBySessionId,

@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { UserDto, UserPreferencesDto } from "@/lib/auth/dtos";
 
-const { sessionMock, userServiceMock } = vi.hoisted(() => ({
+const { sessionMock, statisticsMock, userServiceMock } = vi.hoisted(() => ({
   sessionMock: {
     requireCurrentUser: vi.fn(),
+  },
+  statisticsMock: {
+    getTrainingTotals: vi.fn(),
   },
   userServiceMock: {
     updateUserPreferences: vi.fn(),
@@ -14,6 +17,8 @@ const { sessionMock, userServiceMock } = vi.hoisted(() => ({
 vi.mock("@/lib/auth/session", () => sessionMock);
 
 vi.mock("@/lib/auth/user.service", () => userServiceMock);
+
+vi.mock("@/lib/dashboard/dashboard-statistics.service", () => statisticsMock);
 
 import {
   getAuthenticatedProfileUser,
@@ -54,17 +59,17 @@ describe("profile.service", () => {
     });
   });
 
-  it("builds the profile response with initial totals", async () => {
+  it("builds the profile response with the user's training totals", async () => {
+    const totals = { workouts: 31, validSets: 356, prs: 16 };
+
     sessionMock.requireCurrentUser.mockResolvedValue(user);
+    statisticsMock.getTrainingTotals.mockResolvedValue(totals);
 
     await expect(getProfile()).resolves.toEqual({
       user,
-      totals: {
-        workouts: 0,
-        validSets: 0,
-        prs: 0,
-      },
+      totals,
     });
+    expect(statisticsMock.getTrainingTotals).toHaveBeenCalledWith("user_1");
   });
 
   it("updates preferences through the auth user service", async () => {

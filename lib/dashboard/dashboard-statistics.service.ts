@@ -2,6 +2,14 @@ import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { unauthorizedError } from "@/lib/api/errors";
 import { requireCurrentUser } from "@/lib/auth/session";
+import {
+  dateLabel,
+  dayMonth,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+  weekday,
+} from "@/lib/dates";
 import { db } from "@/lib/db";
 import {
   personalRecords,
@@ -74,40 +82,6 @@ function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || "Atleta";
 }
 
-function addDays(date: Date, days: number) {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-}
-
-function addMonths(date: Date, months: number) {
-  const next = new Date(date);
-  next.setMonth(next.getMonth() + months);
-  return next;
-}
-
-function startOfDay(date: Date) {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    0,
-    0,
-    0,
-    0,
-  );
-}
-
-function startOfWeek(date: Date) {
-  const dayStart = startOfDay(date);
-  const mondayOffset = (dayStart.getDay() + 6) % 7;
-  return addDays(dayStart, -mondayOffset);
-}
-
-function startOfMonth(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0);
-}
-
 function sessionDate(session: WorkoutSessionRow) {
   return session.finishedAt ?? session.startedAt;
 }
@@ -131,29 +105,47 @@ function isWithinWindow(date: Date, window: DateWindow) {
   return true;
 }
 
+/**
+ * The previous window stops at the same point of the period, so a month that
+ * just started is not compared with a whole one.
+ */
+function comparableWindow(
+  start: Date,
+  end: Date,
+  previousStart: Date,
+  now: Date,
+): PeriodWindow {
+  const elapsed = now.getTime() - start.getTime();
+
+  return {
+    start,
+    end,
+    previousStart,
+    previousEnd: new Date(
+      Math.min(previousStart.getTime() + elapsed, start.getTime()),
+    ),
+  };
+}
+
 function periodWindow(period: StatsPeriod, now: Date): PeriodWindow {
   if (period === "week") {
     const start = startOfWeek(now);
-    const end = addDays(start, 7);
 
-    return {
+    return comparableWindow(
       start,
-      end,
-      previousStart: addDays(start, -7),
-      previousEnd: start,
-    };
+      startOfDay(start, 7),
+      startOfDay(start, -7),
+      now,
+    );
   }
 
   if (period === "month") {
-    const start = startOfMonth(now);
-    const end = addMonths(start, 1);
-
-    return {
-      start,
-      end,
-      previousStart: addMonths(start, -1),
-      previousEnd: start,
-    };
+    return comparableWindow(
+      startOfMonth(now),
+      startOfMonth(now, 1),
+      startOfMonth(now, -1),
+      now,
+    );
   }
 
   return {};
@@ -345,30 +337,9 @@ function suggestedTemplate(
   );
 }
 
-function dateLabel(date: Date, now: Date) {
-  const dateStart = startOfDay(date).getTime();
-  const todayStart = startOfDay(now).getTime();
-
-  if (dateStart === todayStart) {
-    return "Hoje";
-  }
-
-  if (dateStart === addDays(startOfDay(now), -1).getTime()) {
-    return "Ontem";
-  }
-
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "short",
-    weekday: "short",
-  })
-    .format(date)
-    .replaceAll(".", "");
-}
-
 function weekdayLabel(date: Date) {
-  const labels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab"];
-  return labels[date.getDay()] ?? "";
+  const labels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  return labels[weekday(date)] ?? "";
 }
 
 export function toPrDto(pr: PersonalRecordRow): PrDto {
@@ -508,31 +479,42 @@ export async function getDashboard(
   };
 }
 
+export async function getTrainingTotals(userId: string) {
+  const data = await fetchDashboardStatisticsData(userId);
+  const sessions = completedSessionsInWindow(data.sessions, {});
+
+  return {
+    workouts: sessions.length,
+    validSets: validSetCountForSessions(sessions, buildIndexes(data)),
+    prs: data.prs.length,
+  };
+}
+
 function chartBuckets(period: StatsPeriod, now: Date) {
   if (period === "week") {
     const start = startOfWeek(now);
 
     return Array.from({ length: 7 }, (_, index) => {
-      const bucketStart = addDays(start, index);
+      const bucketStart = startOfDay(start, index);
 
       return {
         label: weekdayLabel(bucketStart),
         start: bucketStart,
-        end: addDays(bucketStart, 1),
+        end: startOfDay(bucketStart, 1),
       };
     });
   }
 
   if (period === "month") {
     const monthStart = startOfMonth(now);
-    const monthEnd = addMonths(monthStart, 1);
+    const monthEnd = startOfMonth(now, 1);
     const buckets: Array<{ label: string; start: Date; end: Date }> = [];
     let bucketStart = monthStart;
 
     while (bucketStart < monthEnd) {
-      const bucketEnd = addDays(bucketStart, 7);
+      const bucketEnd = startOfDay(bucketStart, 7);
       buckets.push({
-        label: `Sem ${buckets.length + 1}`,
+        label: dayMonth(bucketStart),
         start: bucketStart,
         end: bucketEnd < monthEnd ? bucketEnd : monthEnd,
       });
@@ -543,17 +525,15 @@ function chartBuckets(period: StatsPeriod, now: Date) {
   }
 
   const currentWeekStart = startOfWeek(now);
-  const firstWeekStart = addDays(currentWeekStart, -35);
+  const firstWeekStart = startOfDay(currentWeekStart, -35);
 
   return Array.from({ length: 6 }, (_, index) => {
-    const bucketStart = addDays(firstWeekStart, index * 7);
+    const bucketStart = startOfDay(firstWeekStart, index * 7);
 
     return {
-      label: `${String(bucketStart.getDate()).padStart(2, "0")}/${String(
-        bucketStart.getMonth() + 1,
-      ).padStart(2, "0")}`,
+      label: dayMonth(bucketStart),
       start: bucketStart,
-      end: addDays(bucketStart, 7),
+      end: startOfDay(bucketStart, 7),
     };
   });
 }

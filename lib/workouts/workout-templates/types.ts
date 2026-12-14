@@ -9,9 +9,15 @@ export type SessionStats = {
   prCount: number;
 };
 
+export type TemplateExerciseInfo = {
+  name: string;
+  muscleGroup: string;
+  equipment: string;
+};
+
 export type TemplateDtoData = {
   templateExercisesByTemplateId: Map<string, TemplateExerciseRow[]>;
-  exerciseNameById: Map<string, string>;
+  exerciseInfoById: Map<string, TemplateExerciseInfo>;
   lastSessionByTemplateId: Map<string, WorkoutSessionRow>;
   lastPerformedSessionByTemplateId: Map<string, WorkoutSessionRow>;
   sessionStatsBySessionId: Map<string, SessionStats>;

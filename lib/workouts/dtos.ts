@@ -19,6 +19,8 @@ export const templateExerciseDtoSchema = z.object({
   id: z.string(),
   exerciseId: z.string(),
   exerciseName: z.string(),
+  muscleGroup: z.string().optional(),
+  equipment: z.string().optional(),
   order: z.number().int(),
   plannedSets: z.number().int().min(1),
   targetRepRange: z.object({
@@ -231,6 +233,17 @@ export const workoutSetDtoSchema = z.object({
   completedAt: z.string().optional(),
 });
 
+/** What the template asks for. Missing when it no longer has the exercise. */
+export const exercisePlanDtoSchema = z.object({
+  plannedSets: z.number().int().min(1),
+  targetRepRange: z.object({
+    min: z.number().int().min(1),
+    max: z.number().int().min(1),
+  }),
+  restSeconds: z.number().int().min(0),
+  note: z.string().optional(),
+});
+
 export const previousPerformanceDtoSchema = z.object({
   loadKg: z.number().min(0),
   reps: z.number().int().min(0),
@@ -248,6 +261,7 @@ export const sessionExerciseDtoSchema = z.object({
   order: z.number().int().min(0),
   log: z.string().optional(),
   previousPerformance: previousPerformanceDtoSchema.optional(),
+  plan: exercisePlanDtoSchema.optional(),
   sets: z.array(workoutSetDtoSchema),
 });
 
@@ -429,6 +443,7 @@ export type DeleteWorkoutTemplateResponseDto = z.infer<
   typeof deleteWorkoutTemplateResponseSchema
 >;
 export type WorkoutSetDto = z.infer<typeof workoutSetDtoSchema>;
+export type ExercisePlanDto = z.infer<typeof exercisePlanDtoSchema>;
 export type PreviousPerformanceDto = z.infer<
   typeof previousPerformanceDtoSchema
 >;

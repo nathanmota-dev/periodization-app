@@ -8,6 +8,7 @@ import {
 } from "drizzle-orm";
 
 import { ApiError } from "@/lib/api/errors";
+import { startOfMonth } from "@/lib/dates";
 import { db } from "@/lib/db";
 import {
   exercises,
@@ -34,6 +35,7 @@ import type {
   CreateWorkoutSessionPayloadDto,
   CreateWorkoutSetPayloadDto,
   DeleteWorkoutSetResponseDto,
+  ExercisePlanDto,
   FinishWorkoutSessionResponseDto,
   ListWorkoutSessionsQueryDto,
   ListWorkoutSessionsResponseDto,
@@ -580,6 +582,30 @@ async function fetchPreviousPerformanceMap(
   return previousPerformanceByExerciseId;
 }
 
+/** Only a running workout needs its plan. */
+async function fetchPlanByExerciseId(session: WorkoutSessionRow) {
+  if (session.status !== "in_progress" || !session.templateId) {
+    return new Map<string, ExercisePlanDto>();
+  }
+
+  const rows = await db
+    .select()
+    .from(templateExercises)
+    .where(eq(templateExercises.templateId, session.templateId));
+
+  return new Map<string, ExercisePlanDto>(
+    rows.map((row) => [
+      row.exerciseId,
+      {
+        plannedSets: row.plannedSets,
+        targetRepRange: { min: row.targetRepMin, max: row.targetRepMax },
+        restSeconds: row.restSeconds,
+        note: row.note ?? undefined,
+      },
+    ]),
+  );
+}
+
 async function toWorkoutSessionDto(
   userId: string,
   bundle: SessionBundle,
@@ -589,6 +615,7 @@ async function toWorkoutSessionDto(
     bundle.session,
     bundle.sessionExercises,
   );
+  const planByExerciseId = await fetchPlanByExerciseId(bundle.session);
   const setsBySessionExerciseId = groupSetsBySessionExerciseId(bundle.sets);
 
   return {
@@ -616,6 +643,9 @@ async function toWorkoutSessionDto(
       log: sessionExercise.log ?? undefined,
       previousPerformance: sessionExercise.exerciseId
         ? previousPerformanceByExerciseId.get(sessionExercise.exerciseId)
+        : undefined,
+      plan: sessionExercise.exerciseId
+        ? planByExerciseId.get(sessionExercise.exerciseId)
         : undefined,
       sets: (setsBySessionExerciseId.get(sessionExercise.id) ?? []).map(
         toWorkoutSetDto,
@@ -1016,6 +1046,11 @@ export async function finishWorkoutSession(
         bestEstimatedOneRmKg: 0,
       };
 
+    // The first time sets the reference. Beating nothing is not a record.
+    if (historicalMetrics.bestReps === 0) {
+      continue;
+    }
+
     if (
       currentMetrics.bestLoadSet &&
       currentMetrics.bestLoadKg > historicalMetrics.bestLoadKg
@@ -1341,7 +1376,7 @@ function periodStart(period: ListWorkoutSessionsQueryDto["period"], now: Date) {
     case "30d":
       return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     case "month":
-      return new Date(now.getFullYear(), now.getMonth(), 1);
+      return startOfMonth(now);
     case "all":
       return null;
   }

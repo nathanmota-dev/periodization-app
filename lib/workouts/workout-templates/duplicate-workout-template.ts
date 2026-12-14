@@ -12,6 +12,16 @@ import { fetchTemplateExerciseRows } from "./template-exercise-rows";
 import { toWorkoutTemplateDto } from "./template-mappers";
 import { fetchTemplateOrThrow } from "./template-queries";
 
+const MAX_NAME_LENGTH = 120;
+const COPY_SUFFIX = " (cópia)";
+
+/** Stays within the limit that the edit form accepts. */
+export function copyName(name: string) {
+  return (
+    name.slice(0, MAX_NAME_LENGTH - COPY_SUFFIX.length).trimEnd() + COPY_SUFFIX
+  );
+}
+
 export async function duplicateWorkoutTemplate(
   templateId: string,
   payload: DuplicateWorkoutTemplatePayloadDto,
@@ -20,7 +30,7 @@ export async function duplicateWorkoutTemplate(
   const sourceTemplate = await fetchTemplateOrThrow(user.id, templateId);
   const sourceExercises = await fetchTemplateExerciseRows([templateId]);
   const now = new Date();
-  const name = payload.name ?? `${sourceTemplate.name} Copy`;
+  const name = payload.name ?? copyName(sourceTemplate.name);
   const slug = await uniqueTemplateSlug(user.id, name);
   const template = await db.transaction(async (tx) => {
     const [duplicatedTemplate] = await tx

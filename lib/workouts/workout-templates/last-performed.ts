@@ -1,18 +1,7 @@
+import { startOfDay } from "@/lib/dates";
 import type { WorkoutSessionRow } from "@/lib/db/schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-function startOfDay(date: Date) {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    0,
-    0,
-    0,
-    0,
-  );
-}
 
 export function workoutSessionPerformedAt(session: WorkoutSessionRow) {
   return session.status === "completed"
@@ -23,7 +12,7 @@ export function workoutSessionPerformedAt(session: WorkoutSessionRow) {
 export function daysSince(date: Date, now: Date) {
   return Math.max(
     0,
-    Math.floor(
+    Math.round(
       (startOfDay(now).getTime() - startOfDay(date).getTime()) / DAY_MS,
     ),
   );

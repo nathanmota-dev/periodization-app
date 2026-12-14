@@ -1,10 +1,10 @@
 import { unauthorizedError } from "@/lib/api/errors";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { updateUserPreferences } from "@/lib/auth/user.service";
+import { getTrainingTotals } from "@/lib/dashboard/dashboard-statistics.service";
 
 import type {
   ProfileResponseDto,
-  ProfileTotalsDto,
   UpdateProfilePreferencesResponseDto,
 } from "./dtos";
 import type { UpdateUserPreferencesPayloadDto } from "@/lib/auth/dtos";
@@ -21,13 +21,8 @@ export async function getAuthenticatedProfileUser() {
 
 export async function getProfile(): Promise<ProfileResponseDto> {
   const user = await getAuthenticatedProfileUser();
-  const totals: ProfileTotalsDto = {
-    workouts: 0,
-    validSets: 0,
-    prs: 0,
-  };
 
-  return { user, totals };
+  return { user, totals: await getTrainingTotals(user.id) };
 }
 
 export async function updateProfilePreferences(

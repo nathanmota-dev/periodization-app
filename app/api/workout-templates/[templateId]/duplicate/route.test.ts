@@ -72,8 +72,8 @@ describe("POST /api/workout-templates/[templateId]/duplicate", () => {
     workoutTemplatesServiceMock.duplicateWorkoutTemplate.mockResolvedValue({
       template: {
         id: "template_2",
-        slug: "lower-a-copy",
-        name: "Lower A Copy",
+        slug: "lower-a-copia",
+        name: "Lower A (cópia)",
         focus: "Quads",
         estimatedDurationMinutes: 70,
         exerciseCount: 0,

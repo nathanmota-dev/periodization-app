@@ -44,7 +44,7 @@ export function toWorkoutTemplateDto(
         }
       : {}),
     exercises: templateExerciseRows.map((templateExercise) =>
-      toTemplateExerciseDto(templateExercise, data.exerciseNameById),
+      toTemplateExerciseDto(templateExercise, data.exerciseInfoById),
     ),
   };
 }

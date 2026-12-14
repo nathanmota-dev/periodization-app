@@ -1,17 +1,20 @@
 import type { TemplateExerciseRow } from "@/lib/db/schema";
 
 import type { TemplateExerciseDto } from "../dtos";
+import type { TemplateExerciseInfo } from "./types";
 
 export function toTemplateExerciseDto(
   templateExercise: TemplateExerciseRow,
-  exerciseNameById: Map<string, string>,
+  exerciseInfoById: Map<string, TemplateExerciseInfo>,
 ): TemplateExerciseDto {
+  const exercise = exerciseInfoById.get(templateExercise.exerciseId);
+
   return {
     id: templateExercise.id,
     exerciseId: templateExercise.exerciseId,
-    exerciseName:
-      exerciseNameById.get(templateExercise.exerciseId) ??
-      templateExercise.exerciseId,
+    exerciseName: exercise?.name ?? templateExercise.exerciseId,
+    muscleGroup: exercise?.muscleGroup,
+    equipment: exercise?.equipment,
     order: templateExercise.order,
     plannedSets: templateExercise.plannedSets,
     targetRepRange: {
