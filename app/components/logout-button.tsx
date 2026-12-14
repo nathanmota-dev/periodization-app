@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-import { cn } from "./mobile-ui";
+import { buttonClass, Notice } from "./ui";
 
 export function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
@@ -26,29 +27,23 @@ export function LogoutButton({ className }: { className?: string }) {
       router.replace("/");
       router.refresh();
     } catch {
-      setError("Nao foi possivel sair agora.");
+      setError("Não foi possível sair agora. Tente de novo.");
       setIsLoggingOut(false);
     }
   }
 
   return (
-    <div className="mt-5">
+    <div className={className}>
       <button
-        className={cn(
-          "flex h-12 w-full items-center justify-center rounded border border-[#30323a] bg-[#111216] text-sm font-black uppercase text-[#ff8b8b] transition active:scale-[0.99] disabled:cursor-wait disabled:opacity-70",
-          className,
-        )}
+        className={buttonClass({ className: "w-full", variant: "secondary" })}
         disabled={isLoggingOut}
         onClick={handleLogout}
         type="button"
       >
-        {isLoggingOut ? "Saindo..." : "Sair"}
+        <LogOut strokeWidth={1.75} />
+        {isLoggingOut ? "Saindo..." : "Sair da conta"}
       </button>
-      {error ? (
-        <p className="mt-2 text-center text-xs font-semibold text-[#ff8b8b]">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Notice className="mt-3">{error}</Notice> : null}
     </div>
   );
 }

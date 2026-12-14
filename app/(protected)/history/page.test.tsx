@@ -84,7 +84,7 @@ describe("History page", () => {
     });
     const html = renderToStaticMarkup(result);
 
-    expect(html).toContain("Historico");
+    expect(html).toContain("Histórico");
     expect(html).toContain("Lower A");
     expect(html).toContain("/history/session_1");
     expect(fetch).toHaveBeenCalledWith(

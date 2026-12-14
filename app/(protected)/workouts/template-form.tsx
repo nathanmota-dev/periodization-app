@@ -1,18 +1,31 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import Link from "next/link";
+import { ChevronDown, ChevronUp, Plus, Search, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { parseApiResponse, type ParsedApiError } from "@/app/client-api";
-import { AppIcon, MobileShell, SurfaceCard } from "@/app/components/mobile-ui";
-
+import { parseApiResponse, toUserMessage } from "@/app/client-api";
+import { AppShell } from "@/app/components/app-shell";
+import { MuscleThumb } from "@/app/components/body-map";
+import { PlateChip } from "@/app/components/plate";
+import {
+  buttonClass,
+  Card,
+  EmptyState,
+  Field,
+  fieldClass,
+  iconButtonClass,
+  Notice,
+  PageHeader,
+} from "@/app/components/ui";
+import { displayTerm, plateLabels, workoutPlate } from "@/app/plates";
 import type { ListExercisesResponseDto } from "@/lib/exercises/dtos";
 import type {
-  CreateWorkoutTemplatePayloadDto,
   WorkoutTemplateDto,
   WorkoutTemplateResponseDto,
 } from "@/lib/workouts/dtos";
+
+import { CreateExerciseDialog } from "./create-exercise-dialog";
 
 type TemplateFormMode = "create" | "edit";
 
@@ -46,8 +59,8 @@ function toFormExercises(
     id: exercise.id,
     exerciseId: exercise.exerciseId,
     exerciseName: exercise.exerciseName,
-    muscleGroup: "",
-    equipment: "",
+    muscleGroup: exercise.muscleGroup ?? "",
+    equipment: exercise.equipment ?? "",
     plannedSets: String(exercise.plannedSets),
     repMin: String(exercise.targetRepRange.min),
     repMax: String(exercise.targetRepRange.max),
@@ -56,32 +69,39 @@ function toFormExercises(
   }));
 }
 
-function toPayload(params: {
-  name: string;
-  focus: string;
-  estimatedDurationMinutes: string;
-  exercises: TemplateFormExercise[];
-}): CreateWorkoutTemplatePayloadDto {
-  const estimatedDurationMinutes = params.estimatedDurationMinutes.trim();
+function isIntegerBetween(value: string, min: number, max: number) {
+  const parsed = Number(value);
 
-  return {
-    name: params.name.trim(),
-    focus: params.focus.trim(),
-    estimatedDurationMinutes: estimatedDurationMinutes
-      ? Number(estimatedDurationMinutes)
-      : undefined,
-    exercises: params.exercises.map((exercise, index) => ({
-      exerciseId: exercise.exerciseId,
-      order: index,
-      plannedSets: Number(exercise.plannedSets),
-      targetRepRange: {
-        min: Number(exercise.repMin),
-        max: Number(exercise.repMax),
-      },
-      restSeconds: Number(exercise.restSeconds),
-      note: exercise.note.trim() || undefined,
-    })),
-  };
+  return (
+    value.trim() !== "" &&
+    Number.isInteger(parsed) &&
+    parsed >= min &&
+    parsed <= max
+  );
+}
+
+/** Same limits as the API, explained in the user's words. */
+function validateExercise(exercise: TemplateFormExercise) {
+  if (!isIntegerBetween(exercise.plannedSets, 1, 20)) {
+    return "As séries vão de 1 a 20.";
+  }
+
+  if (
+    !isIntegerBetween(exercise.repMin, 1, 100) ||
+    !isIntegerBetween(exercise.repMax, 1, 100)
+  ) {
+    return "As repetições vão de 1 a 100.";
+  }
+
+  if (Number(exercise.repMax) < Number(exercise.repMin)) {
+    return "A repetição máxima precisa ser igual ou maior que a mínima.";
+  }
+
+  if (!isIntegerBetween(exercise.restSeconds, 0, 900)) {
+    return "O descanso vai de 0 a 900 segundos.";
+  }
+
+  return null;
 }
 
 export function WorkoutTemplateForm({
@@ -104,6 +124,9 @@ export function WorkoutTemplateForm({
     ListExercisesResponseDto["exercises"]
   >([]);
   const [isSearching, setIsSearching] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -116,8 +139,6 @@ export function WorkoutTemplateForm({
 
     let isActive = true;
     const timer = window.setTimeout(async () => {
-      setIsSearching(true);
-
       try {
         const response = await fetch(
           `/api/exercises?q=${encodeURIComponent(searchQuery)}`,
@@ -168,7 +189,7 @@ export function WorkoutTemplateForm({
     exercise: ListExercisesResponseDto["exercises"][number],
   ) {
     if (exercises.some((current) => current.exerciseId === exercise.id)) {
-      setError("Este exercicio ja esta no template.");
+      setError(`${exercise.name} já está neste treino.`);
       return;
     }
 
@@ -221,16 +242,36 @@ export function WorkoutTemplateForm({
       return;
     }
 
+    const invalidIndex = exercises.findIndex((exercise) =>
+      validateExercise(exercise),
+    );
+    const problem = !name.trim()
+      ? { message: "Dê um nome ao treino.", target: "name" }
+      : !focus.trim()
+        ? { message: "Diga o foco do treino.", target: "focus" }
+        : estimatedDurationMinutes.trim() &&
+            !isIntegerBetween(estimatedDurationMinutes, 1, 480)
+          ? { message: "A duração vai de 1 a 480 minutos.", target: "duration" }
+          : invalidIndex >= 0
+            ? {
+                message: "Corrija o exercício marcado antes de salvar.",
+                target: `exercise-${invalidIndex}`,
+              }
+            : null;
+
+    if (problem) {
+      setShowErrors(true);
+      setError(problem.message);
+      document
+        .getElementById(`${formId}-${problem.target}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
     setIsSaving(true);
     setError(null);
 
     try {
-      const payload = toPayload({
-        name,
-        focus,
-        estimatedDurationMinutes,
-        exercises,
-      });
       const response = await fetch(
         mode === "create"
           ? "/api/workout-templates"
@@ -241,7 +282,11 @@ export function WorkoutTemplateForm({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            ...payload,
+            name: name.trim(),
+            focus: focus.trim(),
+            estimatedDurationMinutes: estimatedDurationMinutes.trim()
+              ? Number(estimatedDurationMinutes)
+              : undefined,
             exercises: exercises.map((exercise, index) => ({
               id: exercise.id,
               exerciseId: exercise.exerciseId,
@@ -257,293 +302,349 @@ export function WorkoutTemplateForm({
           }),
         },
       );
-      const result = await parseApiResponse<WorkoutTemplateResponseDto>(
-        response,
-      );
+      const result =
+        await parseApiResponse<WorkoutTemplateResponseDto>(response);
 
       router.push(`/workouts/${result.template.id}`);
       router.refresh();
     } catch (submitError) {
-      setError((submitError as ParsedApiError).message);
-    } finally {
+      setError(toUserMessage(submitError));
       setIsSaving(false);
     }
   }
 
+  const searchQuery = query.trim();
+  const plate = workoutPlate({ name, focus });
+  const addedIds = new Set(exercises.map(({ exerciseId }) => exerciseId));
+
   return (
-    <MobileShell activeNav="workouts">
-      <form className="px-4 pb-44 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-36 lg:pt-10" id={formId} onSubmit={handleSubmit}>
-        <header className="flex items-center gap-3">
-          <Link
-            className="grid h-9 w-9 place-items-center rounded-full bg-[#26272d] text-[#aeb6c7]"
-            href={backHref}
-          >
-            <AppIcon className="h-5 w-5" name="back" />
-          </Link>
-          <div>
-            <h1 className="text-[24px] font-black leading-7 tracking-[-0.06em]">
-              {mode === "create" ? "Criar Treino" : "Editar Treino"}
-            </h1>
-            <p className="text-sm text-[#aeb6c7]">
-              Template real conectado ao backend.
-            </p>
-          </div>
-        </header>
+    <AppShell active="workouts" focus>
+      <div data-plate={plate}>
+        <PageHeader
+          backHref={backHref}
+          title={mode === "create" ? "Novo treino" : "Editar treino"}
+        />
 
-        <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <SurfaceCard className="mt-5 px-4 py-4 lg:mt-0">
-          <label className="block text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
-            Nome do treino
-          </label>
-          <input
-            className="mt-2 h-12 w-full rounded-lg border border-[#30323a] bg-[#07080b] px-3 text-[18px] font-black uppercase outline-none focus:border-white"
-            onChange={(event) => setName(event.target.value)}
-            required
-            value={name}
-          />
+        <form
+          className="mt-7 grid grid-cols-1 items-start gap-x-3 gap-y-8 lg:grid-cols-[340px_minmax(0,1fr)]"
+          id={formId}
+          noValidate
+          onChange={() => setError(null)}
+          onSubmit={handleSubmit}
+        >
+          <Card className="p-5 sm:p-6 lg:sticky lg:top-9">
+            <div className="flex items-center gap-4">
+              <PlateChip
+                className="size-16! text-lg"
+                color={plate}
+                name={name || "?"}
+              />
+              <div className="min-w-0">
+                <p className="truncate text-lg font-bold">
+                  {name.trim() || "Sem nome"}
+                </p>
+                <p className="text-sm text-chalk-3">
+                  {plateLabels[plate]}. A cor vem do nome e do foco.
+                </p>
+              </div>
+            </div>
 
-          <label className="mt-4 block text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
-            Foco
-          </label>
-          <input
-            className="mt-2 h-12 w-full rounded-lg border border-[#30323a] bg-[#07080b] px-3 text-[15px] font-semibold text-[#d9deea] outline-none focus:border-white"
-            onChange={(event) => setFocus(event.target.value)}
-            required
-            value={focus}
-          />
+            <div className="mt-6 grid gap-5">
+              <Field label="Nome">
+                <input
+                  className={fieldClass}
+                  id={`${formId}-name`}
+                  maxLength={120}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Lower A"
+                  required
+                  value={name}
+                />
+              </Field>
+              <Field label="Foco">
+                <input
+                  className={fieldClass}
+                  id={`${formId}-focus`}
+                  maxLength={120}
+                  onChange={(event) => setFocus(event.target.value)}
+                  placeholder="Quadríceps e panturrilha"
+                  required
+                  value={focus}
+                />
+              </Field>
+              <Field
+                hint={mode === "create" ? "Opcional" : undefined}
+                label="Duração em minutos"
+              >
+                <input
+                  className={fieldClass}
+                  id={`${formId}-duration`}
+                  inputMode="numeric"
+                  max="480"
+                  min="1"
+                  onChange={(event) =>
+                    setEstimatedDurationMinutes(event.target.value)
+                  }
+                  placeholder="60"
+                  type="number"
+                  value={estimatedDurationMinutes}
+                />
+              </Field>
+            </div>
+          </Card>
 
-          <label className="mt-4 block text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
-            Duracao estimada
-          </label>
-          <input
-            className="mt-2 h-12 w-full rounded-lg border border-[#30323a] bg-[#07080b] px-3 text-[15px] font-semibold text-[#d9deea] outline-none focus:border-white"
-            inputMode="numeric"
-            min="1"
-            onChange={(event) => setEstimatedDurationMinutes(event.target.value)}
-            placeholder="Ex.: 65"
-            type="number"
-            value={estimatedDurationMinutes}
-          />
-        </SurfaceCard>
-
-        <section className="mt-6 lg:mt-0">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[20px] font-black tracking-[-0.04em]">
-              Exercicios
-            </h2>
-            <span className="text-xs font-black uppercase text-[#aeb6c7]">
-              {exercises.length}
-            </span>
-          </div>
-
-          <SurfaceCard className="mt-4 px-4 py-4">
-            <label className="block text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
-              Buscar exercicio
-            </label>
-            <div className="mt-2 flex h-11 items-center gap-3 rounded-md border border-[#30323a] bg-[#07080b] px-3 text-[#aeb6c7]">
-              <AppIcon className="h-5 w-5 shrink-0" name="search" />
+          <section className="min-w-0">
+            <div className="relative scroll-mt-4" ref={searchRef}>
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-chalk-3"
+                strokeWidth={1.75}
+              />
               <input
-                className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-[#6f7584]"
+                aria-label="Buscar exercício para adicionar"
+                className={`${fieldClass} h-14! rounded-full! pr-5 pl-13`}
                 onChange={(event) => {
                   const nextQuery = event.target.value;
 
                   setQuery(nextQuery);
-
-                  if (!nextQuery.trim()) {
-                    setSearchResults([]);
-                    setIsSearching(false);
+                  setIsSearching(Boolean(nextQuery.trim()));
+                  setSearchResults([]);
+                }}
+                onFocus={() => {
+                  // Leaves room for the results above the fixed button.
+                  if (window.innerWidth < 1024) {
+                    searchRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
                   }
                 }}
-                placeholder="Digite para adicionar..."
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                  }
+                }}
+                placeholder="Buscar exercício para adicionar"
                 type="search"
                 value={query}
               />
             </div>
 
-            {query.trim() ? (
-              <div className="mt-3 space-y-2">
+            {searchQuery ? (
+              <Card className="mt-2 p-2">
                 {isSearching ? (
-                  <p className="text-sm font-semibold text-[#aeb6c7]">
-                    Buscando exercicios...
+                  <p className="px-3 py-4 text-chalk-3" role="status">
+                    Buscando...
                   </p>
-                ) : searchResults.length > 0 ? (
-                  searchResults.map((exercise) => (
+                ) : (
+                  <>
+                    {searchResults.length > 0 ? (
+                      <ul>
+                        {searchResults.map((exercise) => {
+                          const isAdded = addedIds.has(exercise.id);
+
+                          return (
+                            <li key={exercise.id}>
+                              <button
+                                className="flex w-full items-center gap-4 rounded-tile p-2 text-left transition-colors hover:bg-surface-2 disabled:opacity-50"
+                                disabled={isAdded}
+                                onClick={() => addExercise(exercise)}
+                                type="button"
+                              >
+                                <MuscleThumb
+                                  className="size-12!"
+                                  muscleGroup={exercise.muscleGroup}
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span className="line-clamp-2 leading-snug font-bold">
+                                    {exercise.name}
+                                  </span>
+                                  <span className="block truncate text-[13px] text-chalk-3">
+                                    {isAdded
+                                      ? "Já está no treino"
+                                      : `${displayTerm(exercise.muscleGroup)}, ${displayTerm(exercise.equipment).toLowerCase()}`}
+                                  </span>
+                                </span>
+                                {isAdded ? null : (
+                                  <Plus
+                                    aria-hidden="true"
+                                    className="mr-2 size-5 shrink-0 text-chalk-2"
+                                  />
+                                )}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="px-3 pt-4 pb-3 text-chalk-2">
+                        Nenhum exercício com esse nome.
+                      </p>
+                    )}
                     <button
-                      className="flex w-full items-center justify-between rounded-lg border border-[#24262d] bg-[#0b0c10] px-3 py-3 text-left"
-                      key={exercise.id}
-                      onClick={() => addExercise(exercise)}
+                      className={buttonClass({
+                        className: "mt-1 w-full whitespace-normal!",
+                        variant: "secondary",
+                      })}
+                      onClick={() => setIsCreating(true)}
                       type="button"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-black">
-                          {exercise.name}
-                        </p>
-                        <p className="mt-1 text-xs text-[#aeb6c7]">
-                          {exercise.muscleGroup} • {exercise.equipment}
-                        </p>
-                      </div>
-                      <span className="rounded bg-[#24262d] px-2 py-1 text-[10px] font-black uppercase text-[#b8bfce]">
-                        Adicionar
-                      </span>
+                      <Plus strokeWidth={2} />
+                      <span className="truncate">Criar “{searchQuery}”</span>
                     </button>
-                  ))
-                ) : (
-                  <p className="text-sm font-semibold text-[#aeb6c7]">
-                    Nenhum exercicio encontrado.
-                  </p>
+                  </>
                 )}
-              </div>
+              </Card>
             ) : null}
-          </SurfaceCard>
 
-          <div className="mt-4 space-y-3">
             {exercises.length > 0 ? (
-              exercises.map((exercise, index) => (
-                <SurfaceCard className="px-3 py-3" key={exercise.id ?? exercise.exerciseId}>
-                  <div className="flex items-start gap-3">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded bg-[#24262d] text-sm font-black">
-                      {index + 1}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="truncate text-[16px] font-black">
-                            {exercise.exerciseName}
-                          </h3>
-                          {[exercise.muscleGroup, exercise.equipment]
-                            .filter(Boolean)
-                            .join(" • ") ? (
-                            <p className="mt-1 text-[12px] text-[#aeb6c7]">
-                              {[exercise.muscleGroup, exercise.equipment]
-                                .filter(Boolean)
-                                .join(" • ")}
-                            </p>
-                          ) : null}
-                        </div>
-                        <div className="flex gap-2">
-                          <button
-                            className="rounded bg-[#24262d] px-2 py-1 text-[10px] font-black uppercase text-[#b8bfce] disabled:opacity-50"
-                            disabled={index === 0}
-                            onClick={() => moveExercise(index, -1)}
-                            type="button"
-                          >
-                            Subir
-                          </button>
-                          <button
-                            className="rounded bg-[#24262d] px-2 py-1 text-[10px] font-black uppercase text-[#b8bfce] disabled:opacity-50"
-                            disabled={index === exercises.length - 1}
-                            onClick={() => moveExercise(index, 1)}
-                            type="button"
-                          >
-                            Descer
-                          </button>
-                        </div>
-                      </div>
+              <ol className="mt-4 grid gap-3">
+                {exercises.map((exercise, index) => {
+                  const exerciseError = showErrors
+                    ? validateExercise(exercise)
+                    : null;
 
-                      <div className="mt-3 grid grid-cols-3 gap-2">
-                        {[
-                          ["Series", "plannedSets"],
-                          ["Rep min", "repMin"],
-                          ["Rep max", "repMax"],
-                        ].map(([label, key]) => (
-                          <label className="grid gap-1" key={key}>
-                            <span className="text-[10px] font-black uppercase text-[#aeb6c7]">
-                              {label}
-                            </span>
+                  return (
+                    <li
+                      id={`${formId}-exercise-${index}`}
+                      key={exercise.id ?? exercise.exerciseId}
+                    >
+                      <Card className="p-4 sm:p-5">
+                        <div className="flex items-center gap-3 sm:gap-4">
+                          <MuscleThumb muscleGroup={exercise.muscleGroup} />
+                          <div className="min-w-0 flex-1">
+                            <h3 className="leading-snug font-bold">
+                              {exercise.exerciseName}
+                            </h3>
+                            {exercise.muscleGroup ? (
+                              <p className="text-[13px] text-chalk-3">
+                                {displayTerm(exercise.muscleGroup)},{" "}
+                                {displayTerm(exercise.equipment).toLowerCase()}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="flex shrink-0">
+                            <button
+                              aria-label={`Subir ${exercise.exerciseName}`}
+                              className={iconButtonClass("bg-transparent! max-sm:w-10")}
+                              disabled={index === 0}
+                              onClick={() => moveExercise(index, -1)}
+                              type="button"
+                            >
+                              <ChevronUp />
+                            </button>
+                            <button
+                              aria-label={`Descer ${exercise.exerciseName}`}
+                              className={iconButtonClass("bg-transparent! max-sm:w-10")}
+                              disabled={index === exercises.length - 1}
+                              onClick={() => moveExercise(index, 1)}
+                              type="button"
+                            >
+                              <ChevronDown />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
+                          {(
+                            [
+                              ["Séries", "plannedSets", 1, 20],
+                              ["Rep. mín.", "repMin", 1, 100],
+                              ["Rep. máx.", "repMax", 1, 100],
+                              ["Pausa (s)", "restSeconds", 0, 900],
+                            ] as const
+                          ).map(([label, key, min, max]) => (
+                            <Field key={key} label={label}>
+                              <input
+                                className={`${fieldClass} px-1! text-center font-bold! tabular-nums`}
+                                inputMode="numeric"
+                                max={max}
+                                min={min}
+                                onChange={(event) =>
+                                  updateExercise(index, key, event.target.value)
+                                }
+                                onFocus={(event) => event.target.select()}
+                                required
+                                type="number"
+                                value={exercise[key]}
+                              />
+                            </Field>
+                          ))}
+                        </div>
+
+                        <div className="mt-3 flex items-end gap-2">
+                          <Field
+                            className="flex-1"
+                            hint="Opcional"
+                            label="Nota"
+                          >
                             <input
-                              className="h-10 min-w-0 rounded border border-[#30323a] bg-[#07080b] px-2 text-sm font-semibold outline-none focus:border-white"
-                              inputMode="numeric"
-                              min="0"
+                              className={fieldClass}
+                              maxLength={500}
                               onChange={(event) =>
-                                updateExercise(
-                                  index,
-                                  key as keyof TemplateFormExercise,
-                                  event.target.value,
-                                )
+                                updateExercise(index, "note", event.target.value)
                               }
-                              type="number"
-                              value={
-                                exercise[key as keyof TemplateFormExercise] as string
-                              }
+                              placeholder="Cadência, pegada, ajuste da máquina"
+                              value={exercise.note}
                             />
-                          </label>
-                        ))}
-                      </div>
-
-                      <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-                        <label className="grid gap-1">
-                          <span className="text-[10px] font-black uppercase text-[#aeb6c7]">
-                            Descanso
-                          </span>
-                          <input
-                            className="h-10 rounded border border-[#30323a] bg-[#07080b] px-2 text-sm font-semibold outline-none focus:border-white"
-                            inputMode="numeric"
-                            min="0"
-                            onChange={(event) =>
-                              updateExercise(index, "restSeconds", event.target.value)
-                            }
-                            type="number"
-                            value={exercise.restSeconds}
-                          />
-                        </label>
-                        <button
-                          className="mt-auto h-10 rounded border border-[#5d2f35] bg-[#241115] px-3 text-[10px] font-black uppercase text-[#ff9aa5]"
-                          onClick={() => removeExercise(index)}
-                          type="button"
-                        >
-                          Remover
-                        </button>
-                      </div>
-
-                      <label className="mt-3 grid gap-1">
-                        <span className="text-[10px] font-black uppercase text-[#aeb6c7]">
-                          Nota
-                        </span>
-                        <textarea
-                          className="min-h-20 rounded border border-[#30323a] bg-[#07080b] px-3 py-2 text-sm font-semibold outline-none focus:border-white"
-                          onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-                            updateExercise(index, "note", event.target.value)
-                          }
-                          value={exercise.note}
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </SurfaceCard>
-              ))
-            ) : (
-              <SurfaceCard className="px-4 py-5 text-center">
-                <p className="text-sm font-semibold text-[#aeb6c7]">
-                  Adicione pelo menos um exercicio para salvar o template.
-                </p>
-              </SurfaceCard>
+                          </Field>
+                          <button
+                            aria-label={`Remover ${exercise.exerciseName}`}
+                            className={iconButtonClass()}
+                            onClick={() => removeExercise(index)}
+                            type="button"
+                          >
+                            <Trash2 strokeWidth={1.75} />
+                          </button>
+                        </div>
+                        {exerciseError ? (
+                          <Notice className="mt-3">{exerciseError}</Notice>
+                        ) : null}
+                      </Card>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : searchQuery ? null : (
+              <EmptyState className="mt-4" title="Adicione os exercícios">
+                Busque pelo nome, na ordem em que você treina. Se não achar,
+                crie o seu.
+              </EmptyState>
             )}
+          </section>
+        </form>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-bg from-70% to-transparent px-5 pt-8 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:sticky lg:mt-6 lg:px-0 lg:pb-8">
+          <div className="mx-auto max-w-[560px] lg:mr-0 lg:max-w-none">
+            {error ? <Notice className="mb-3">{error}</Notice> : null}
+            <button
+              className={buttonClass({
+                className: "w-full lg:ml-auto lg:flex lg:w-auto",
+                size: "lg",
+              })}
+              disabled={isSaving || exercises.length === 0}
+              form={formId}
+              type="submit"
+            >
+              {isSaving
+                ? "Salvando..."
+                : mode === "create"
+                  ? "Criar treino"
+                  : "Salvar alterações"}
+            </button>
           </div>
-        </section>
         </div>
 
-        {error ? (
-          <p className="mt-4 rounded border border-[#5d2f35] bg-[#241115] px-3 py-2 text-sm font-semibold text-[#ff9aa5]">
-            {error}
-          </p>
-        ) : null}
-      </form>
-
-      <div className="desktop-action-bar fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 lg:sticky lg:bottom-0 lg:left-auto lg:mx-auto lg:max-w-[1180px] lg:translate-x-0 lg:bg-[#07080b] lg:px-10 lg:pb-5 lg:pt-4">
-        <button
-          className="flex h-[53px] w-full items-center justify-center gap-3 rounded bg-[#35bd91] text-[15px] font-black uppercase text-[#071018] disabled:opacity-60"
-          disabled={isSaving || exercises.length === 0}
-          form={formId}
-          type="submit"
-        >
-          <AppIcon className="h-5 w-5" name="check" strokeWidth={3} />
-          {isSaving
-            ? "Salvando..."
-            : mode === "create"
-              ? "Salvar Template"
-              : "Salvar Alteracoes"}
-        </button>
+        <CreateExerciseDialog
+          initialName={searchQuery}
+          onClose={() => setIsCreating(false)}
+          onCreated={(exercise) => {
+            setIsCreating(false);
+            addExercise(exercise);
+          }}
+          open={isCreating}
+        />
       </div>
-    </MobileShell>
+    </AppShell>
   );
 }

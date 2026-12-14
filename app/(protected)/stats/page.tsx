@@ -1,138 +1,202 @@
+import { ArrowRight, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
-import {
-  AppIcon,
-  MiniLabel,
-  MobileShell,
-  SurfaceCard,
-} from "@/app/components/mobile-ui";
 
-const muscleSets = [
-  ["Quadríceps", "34%", "w-[34%]", "#2f7bff"],
-  ["Costas", "27%", "w-[27%]", "#35bd91"],
-  ["Peito", "22%", "w-[22%]", "#c77dff"],
-  ["Posterior", "17%", "w-[17%]", "#fb923c"],
+import { AppShell } from "@/app/components/app-shell";
+import { BodyMap, toIntensity } from "@/app/components/body-map";
+import { BarChart } from "@/app/components/charts";
+import {
+  buttonClass,
+  Card,
+  EmptyState,
+  Figure,
+  PageHeader,
+  PrBadge,
+  Segmented,
+  textLinkClass,
+} from "@/app/components/ui";
+import { fetchProtectedApi } from "@/app/internal-api";
+import { displayTerm, musclePlate } from "@/app/plates";
+import { formatPrType, formatPrValue } from "@/app/workout-ui";
+import {
+  statsOverviewResponseSchema,
+  type StatsPeriod,
+} from "@/lib/dashboard/dtos";
+
+type StatsPageSearchParams = Promise<{ period?: string | string[] }>;
+
+const periods: Array<{
+  chartTitle: string;
+  comparison: string;
+  label: string;
+  value: StatsPeriod;
+}> = [
+  {
+    chartTitle: "Séries por dia",
+    comparison: "no mesmo ponto da semana passada",
+    label: "Semana",
+    value: "week",
+  },
+  {
+    chartTitle: "Séries por semana",
+    comparison: "no mesmo ponto do mês passado",
+    label: "Mês",
+    value: "month",
+  },
+  {
+    chartTitle: "Séries nas últimas 6 semanas",
+    comparison: "período anterior",
+    label: "Tudo",
+    value: "all",
+  },
 ];
 
-export default function Stats() {
+export default async function Stats({
+  searchParams,
+}: {
+  searchParams: StatsPageSearchParams;
+}) {
+  const { period: rawPeriod } = await searchParams;
+  const requested = Array.isArray(rawPeriod) ? rawPeriod[0] : rawPeriod;
+  const period =
+    periods.find(({ value }) => value === requested) ?? periods[0]!;
+  const stats = await fetchProtectedApi(
+    `/api/stats/overview?period=${period.value}`,
+    statsOverviewResponseSchema,
+  );
+  const { changePercent, total } = stats.validSets;
+  const groups = stats.muscleGroupDistribution;
+  const maxSets = Math.max(1, ...groups.map((group) => group.validSetCount));
+  const ChangeIcon = (changePercent ?? 0) < 0 ? TrendingDown : TrendingUp;
+
   return (
-    <MobileShell activeNav="stats">
-      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
-        <header className="flex items-center justify-between">
-          <div>
-            <h1 className="text-[25px] font-black leading-7 tracking-[-0.06em]">
-              Estatísticas
-            </h1>
-            <p className="mt-1 text-[14px] text-[#aeb6c7]">
-              Visão geral mockada da semana.
-            </p>
-          </div>
-          <Link
-            className="grid h-10 w-10 place-items-center rounded-full bg-[#24262d] text-[#aeb6c7]"
-            href="/dashboard"
-          >
-            <AppIcon className="h-5 w-5" name="back" />
-          </Link>
-        </header>
+    <AppShell active="stats">
+      <PageHeader title="Estatísticas" />
 
-        <section className="mt-5 grid grid-cols-2 gap-3">
-          <SurfaceCard className="px-4 py-4">
-            <div className="flex items-center gap-2 text-[#aeb6c7]">
-              <AppIcon className="h-4 w-4" name="pulse" />
-              <MiniLabel>Frequência</MiniLabel>
-            </div>
-            <p className="mt-2 text-[34px] font-black leading-none tracking-[-0.05em]">
-              4<span className="text-[15px] text-[#aeb6c7]"> / 5 d</span>
-            </p>
-          </SurfaceCard>
+      <Segmented
+        className="mt-6 sm:max-w-[360px]"
+        label="Período"
+        options={periods.map(({ label, value }) => ({
+          active: period.value === value,
+          href: value === "week" ? "/stats" : `/stats?period=${value}`,
+          label,
+        }))}
+      />
 
-          <SurfaceCard className="px-4 py-4">
-            <div className="flex items-center gap-2 text-[#aeb6c7]">
-              <AppIcon className="h-4 w-4" name="trend" />
-              <MiniLabel>Séries válidas</MiniLabel>
-            </div>
-            <p className="mt-2 text-[34px] font-black leading-none tracking-[-0.05em]">
-              72<span className="text-[15px] text-[#aeb6c7]"> séries</span>
-            </p>
-          </SurfaceCard>
-        </section>
-
-        <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-        <SurfaceCard className="mt-5 overflow-hidden bg-[#08090c] px-3 py-4 lg:mt-8">
-          <div className="mb-3 flex items-center justify-between px-1">
-            <h2 className="text-[18px] font-black">Séries válidas semanais</h2>
-            <span className="text-xs font-black text-[#35bd91]">+12%</span>
-          </div>
-
-          <svg
-            aria-label="Gráfico mockado de séries válidas semanais"
-            className="h-[160px] w-full"
-            role="img"
-            viewBox="0 0 320 160"
-          >
-            {[34, 70, 106].map((y) => (
-              <line
-                key={y}
-                stroke="#1c2432"
-                strokeDasharray="3 5"
-                strokeWidth="1"
-                x1="12"
-                x2="308"
-                y1={y}
-                y2={y}
-              />
-            ))}
-            {[42, 88, 134, 180, 226, 272].map((x, index) => {
-              const heights = [56, 82, 44, 96, 70, 116];
-              const colors = ["#2f7bff", "#35bd91", "#2f7bff", "#c77dff", "#2f7bff", "#35bd91"];
-
-              return (
-                <rect
-                  fill={colors[index]}
-                  height={heights[index]}
-                  key={x}
-                  rx="6"
-                  width="24"
-                  x={x}
-                  y={132 - heights[index]}
-                />
-              );
-            })}
-          </svg>
-        </SurfaceCard>
-
-        <section className="mt-6 lg:mt-8">
-          <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
-            Séries por grupo
-          </h2>
-          <SurfaceCard className="mt-4 px-4 py-4">
-            <div className="space-y-4">
-              {muscleSets.map(([name, value, widthClass, color]) => (
-                <div key={name}>
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="font-black">{name}</span>
-                    <span className="font-mono font-black text-[#aeb6c7]">
-                      {value}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#24262d]">
-                    <div
-                      className={`${widthClass} h-2 rounded-full`}
-                      style={{ backgroundColor: color }}
+      {stats.frequency.workoutsCompleted > 0 ? (
+        <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <Card className="p-6 lg:row-span-2">
+            <h2 className="type-heading">Séries por músculo</h2>
+            <BodyMap
+              className="mt-5 h-[300px] sm:h-[360px]"
+              intensityByGroup={toIntensity(
+                groups.map((group) => ({
+                  muscleGroup: group.muscleGroup,
+                  value: group.validSetCount,
+                })),
+              )}
+              label="Músculos treinados no período"
+            />
+            <ul className="mt-6 grid gap-4">
+              {groups.map((group) => (
+                <li
+                  className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-3 text-sm font-semibold"
+                  data-plate={musclePlate(group.muscleGroup)}
+                  key={group.muscleGroup}
+                >
+                  <span className="truncate">
+                    {displayTerm(group.muscleGroup)}
+                  </span>
+                  <span className="h-2.5 overflow-hidden rounded-full bg-surface-2">
+                    <span
+                      className="block h-full rounded-full bg-plate"
+                      style={{
+                        width: `${(group.validSetCount / maxSets) * 100}%`,
+                      }}
                     />
-                  </div>
-                </div>
+                  </span>
+                  <span className="min-w-[4.75rem] text-right tabular-nums">
+                    {group.validSetCount}
+                    <span className="ml-2 inline-block w-9 font-medium text-chalk-3">
+                      {group.percentage}%
+                    </span>
+                  </span>
+                </li>
               ))}
-            </div>
-          </SurfaceCard>
-        </section>
+            </ul>
+          </Card>
 
-        <SurfaceCard className="mt-5 border-l-[3px] border-l-[#c77dff] bg-[#0d0812] px-4 py-4">
-          <MiniLabel className="text-[#c77dff]">PR recente</MiniLabel>
-          <h2 className="mt-2 text-[18px] font-black">Mesa Flexora</h2>
-          <p className="mt-1 font-mono text-[15px] font-black">80 kg × 6</p>
-        </SurfaceCard>
+          <Card className="p-6">
+            <h2 className="type-heading">{period.chartTitle}</h2>
+            <div className="mt-5 flex flex-wrap items-end gap-x-9 gap-y-4">
+              <Figure label="séries válidas" value={total} />
+              <Figure
+                label={
+                  period.value === "week"
+                    ? `de ${stats.frequency.targetWorkoutDays} treinos`
+                    : "treinos"
+                }
+                value={stats.frequency.workoutsCompleted}
+              />
+              {changePercent !== undefined ? (
+                <p className="flex items-center gap-2 pb-0.5 text-sm font-medium text-chalk-2">
+                  <ChangeIcon aria-hidden="true" className="size-4" />
+                  <span>
+                    <span className="font-bold text-chalk">
+                      {changePercent > 0 ? "+" : ""}
+                      {changePercent}%
+                    </span>{" "}
+                    que {period.comparison}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+            <BarChart
+              caption={period.chartTitle}
+              className="mt-5"
+              data={stats.weeklyValidSetsChart.map((bucket) => ({
+                label: bucket.label,
+                value: bucket.validSetCount,
+              }))}
+              format="sets"
+            />
+          </Card>
+
+          {stats.recentPr ? (
+            <Card className="p-6">
+              <div className="flex items-start justify-between gap-4">
+                <h2 className="type-heading">Recorde mais recente</h2>
+                <PrBadge>{formatPrType(stats.recentPr)}</PrBadge>
+              </div>
+              <p className="type-figure mt-5 text-[2rem]">
+                {formatPrValue(stats.recentPr)}
+              </p>
+              <p className="mt-2 text-chalk-2">{stats.recentPr.exerciseName}</p>
+              {stats.recentPr.exerciseId ? (
+                <Link
+                  className={`${textLinkClass} mt-3`}
+                  href={`/progress/${stats.recentPr.exerciseId}`}
+                >
+                  Ver progressão
+                  <ArrowRight />
+                </Link>
+              ) : null}
+            </Card>
+          ) : null}
         </div>
-      </div>
-    </MobileShell>
+      ) : (
+        <EmptyState
+          action={
+            <Link className={buttonClass()} href="/training">
+              Treinar agora
+            </Link>
+          }
+          className="mt-3"
+          title="Nenhum treino neste período"
+        >
+          Finalize um treino para ver séries por músculo, volume da semana e
+          recordes.
+        </EmptyState>
+      )}
+    </AppShell>
   );
 }

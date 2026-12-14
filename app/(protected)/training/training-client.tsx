@@ -1,719 +1,838 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition, type ChangeEvent } from "react";
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  Trash2,
+  TrendingUp,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-import { parseApiResponse, type ParsedApiError } from "@/app/client-api";
-import { AppIcon, MiniLabel, SurfaceCard, cn } from "@/app/components/mobile-ui";
+import { parseApiResponse, toUserMessage } from "@/app/client-api";
+import { MuscleThumb } from "@/app/components/body-map";
+import { ConfirmDialog, Dialog } from "@/app/components/dialog";
+import { SetTypeGrid } from "@/app/components/set-type";
+import {
+  buttonClass,
+  Card,
+  cn,
+  Figure,
+  iconButtonClass,
+  Notice,
+} from "@/app/components/ui";
+import { workoutPlate } from "@/app/plates";
 import {
   countValidSets,
   formatCompactVolumeKg,
+  formatDecimal,
   formatDurationClock,
-  formatPreviousPerformance,
+  formatLoadKg,
   setTypeUi,
-  workoutSetTypeOptions,
-  type WorkoutSetType,
+  validVolumeKg,
 } from "@/app/workout-ui";
-
-import { storeFinishedWorkoutSummary } from "./training-summary-storage";
-
 import type {
+  ExercisePlanDto,
   FinishWorkoutSessionResponseDto,
-  RepeatWorkoutSetResponseDto,
   SessionExerciseDto,
   WorkoutSessionDto,
   WorkoutSessionResponseDto,
-  WorkoutSetDto,
   WorkoutSetResponseDto,
 } from "@/lib/workouts/dtos";
 
-type TrainingClientProps = {
-  initialSession: WorkoutSessionDto;
-};
+import { createRest, RestTimer, type Rest } from "./rest-timer";
+import { parseSetDraft, SetComposer, type SetDraft } from "./set-composer";
+import { SetRow, type SetPatch } from "./set-row";
+import { storeFinishedWorkoutSummary } from "./training-summary-storage";
 
-type EditableSetRowProps = {
-  isPending: boolean;
-  isSelected: boolean;
-  onPatch: (
-    setId: string,
-    payload: Partial<Pick<WorkoutSetDto, "type" | "loadKg" | "reps" | "completed">>,
-  ) => void;
-  onSelect: () => void;
-  set: WorkoutSetDto;
-};
+type OpenDialog = "cancel" | "finish" | null;
 
-function normalizeNumberInput(value: string) {
-  return value.replace(",", ".");
-}
-
-function getCurrentExercise(session: WorkoutSessionDto) {
-  return (
-    session.exercises.find(
-      (exercise) => exercise.order === session.currentExerciseOrder,
-    ) ?? session.exercises[0] ?? null
+function currentIndexOf(session: WorkoutSessionDto) {
+  const index = session.exercises.findIndex(
+    (exercise) => exercise.order === session.currentExerciseOrder,
   );
+
+  return Math.max(0, index);
 }
 
-function buildExerciseDraftState(exercise: SessionExerciseDto | null) {
-  const referenceSet = exercise?.sets.at(-1);
+/** The next set starts from the last one, the previous workout or the plan. */
+function buildDraft(exercise?: SessionExerciseDto): SetDraft {
+  const lastSet = exercise?.sets.at(-1);
+  const previous = exercise?.previousPerformance;
+  const reference = lastSet ?? previous;
 
   return {
-    selectedSetId: referenceSet?.id ?? null,
-    draftType:
-      referenceSet?.type ?? exercise?.previousPerformance?.setType ?? "normal",
-    draftLoadKg: referenceSet
-      ? String(referenceSet.loadKg)
-      : exercise?.previousPerformance
-        ? String(exercise.previousPerformance.loadKg)
+    loadKg: reference
+      ? formatDecimal(reference.loadKg)
+      : /peso corporal/i.test(exercise?.equipment ?? "")
+        ? "0"
         : "",
-    draftReps: referenceSet
-      ? String(referenceSet.reps)
-      : exercise?.previousPerformance
-        ? String(exercise.previousPerformance.reps)
-        : "",
-    exerciseLog: exercise?.log ?? "",
+    reps: String(reference?.reps ?? exercise?.plan?.targetRepRange.min ?? ""),
+    type: lastSet?.type ?? previous?.setType ?? "normal",
   };
 }
 
-function EditableSetRow({
-  isPending,
-  isSelected,
-  onPatch,
+function elapsedSince(startedAt: string) {
+  return Math.max(
+    0,
+    Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000),
+  );
+}
+
+function Clock({ startedAt }: { startedAt: string }) {
+  const [seconds, setSeconds] = useState(() => elapsedSince(startedAt));
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setSeconds(elapsedSince(startedAt)),
+      1000,
+    );
+
+    return () => window.clearInterval(timer);
+  }, [startedAt]);
+
+  return (
+    <span className="tabular-nums" suppressHydrationWarning>
+      {formatDurationClock(seconds)}
+    </span>
+  );
+}
+
+/** Done means every planned working set is in, not just a warm-up. */
+function isExerciseDone(exercise: SessionExerciseDto) {
+  return (
+    exercise.sets.every((set) => set.completed) &&
+    countValidSets(exercise.sets) >= (exercise.plan?.plannedSets ?? 1)
+  );
+}
+
+function formatRepRange({ max, min }: ExercisePlanDto["targetRepRange"]) {
+  return min === max ? String(min) : `${min} a ${max}`;
+}
+
+function ExercisePicker({
+  currentIndex,
+  exercises,
   onSelect,
-  set,
-}: EditableSetRowProps) {
-  const [type, setType] = useState<WorkoutSetType>(set.type);
-  const [loadKg, setLoadKg] = useState(String(set.loadKg));
-  const [reps, setReps] = useState(String(set.reps));
+}: {
+  currentIndex: number;
+  exercises: SessionExerciseDto[];
+  onSelect: (index: number) => void;
+}) {
+  const currentRef = useRef<HTMLButtonElement>(null);
 
-  function commitNumericField(key: "loadKg" | "reps", rawValue: string) {
-    const normalized = normalizeNumberInput(rawValue).trim();
-    const parsedValue = Number(normalized);
-
-    if (!normalized || Number.isNaN(parsedValue)) {
-      return;
-    }
-
-    const nextValue = key === "reps" ? Math.round(parsedValue) : parsedValue;
-
-    if (nextValue === set[key]) {
-      return;
-    }
-
-    onPatch(set.id, {
-      [key]: nextValue,
+  useEffect(() => {
+    currentRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
     });
+  }, [currentIndex]);
+
+  return (
+    <nav
+      aria-label="Exercícios do treino"
+      className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:grid lg:gap-1 lg:p-0"
+    >
+      {exercises.map((exercise, index) => {
+        const isCurrent = index === currentIndex;
+        const isDone = isExerciseDone(exercise);
+
+        return (
+          <button
+            aria-current={isCurrent ? "step" : undefined}
+            aria-label={`${index + 1}. ${exercise.exerciseName}${isDone ? ", concluído" : ""}`}
+            className={cn(
+              "relative flex shrink-0 items-center gap-3 rounded-tile text-left transition-colors lg:p-2",
+              isCurrent ? "lg:bg-surface-2" : "hover:bg-surface-2/60",
+            )}
+            key={exercise.id}
+            onClick={() => onSelect(index)}
+            ref={isCurrent ? currentRef : undefined}
+            type="button"
+          >
+            <span className="relative">
+              <MuscleThumb
+                className={cn(
+                  "transition-shadow",
+                  isCurrent && "ring-2 ring-plate-bright",
+                  !isCurrent && "opacity-70",
+                )}
+                muscleGroup={exercise.muscleGroup}
+              />
+              {isDone ? (
+                <span className="absolute right-1 bottom-1 grid size-5 place-items-center rounded-full bg-plate text-plate-ink">
+                  <Check className="size-3.5" strokeWidth={3.5} />
+                </span>
+              ) : null}
+            </span>
+            <span className="hidden min-w-0 lg:block">
+              <span
+                className={cn(
+                  "line-clamp-2 text-sm leading-snug font-semibold",
+                  !isCurrent && "text-chalk-2",
+                )}
+              >
+                {exercise.exerciseName}
+              </span>
+              <span className="text-xs text-chalk-3">
+                {exercise.plan
+                  ? `${countValidSets(exercise.sets)} de ${exercise.plan.plannedSets} séries`
+                  : `${countValidSets(exercise.sets)} séries válidas`}
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function PreviousPerformance({ exercise }: { exercise: SessionExerciseDto }) {
+  const previous = exercise.previousPerformance;
+
+  if (!previous) {
+    return (
+      <p className="mt-5 rounded-tile bg-surface px-4 py-3.5 text-sm text-chalk-2">
+        Primeira vez neste exercício. O que você registrar hoje vira a
+        referência.
+      </p>
+    );
   }
 
   return (
-    <div
-      className={cn(
-        "grid grid-cols-[74px_78px_78px_48px] items-center border-b border-[#24262d] px-3 py-3 last:border-b-0 lg:grid-cols-[110px_minmax(160px,1fr)_minmax(160px,1fr)_64px] lg:px-5",
-        isSelected && "bg-[#191a20]",
-      )}
-      onClick={onSelect}
-    >
-      <div className="grid justify-items-center gap-1">
-        <span className="text-[10px] font-black uppercase tracking-wide text-[#7d8596]">
-          #{set.order + 1}
-        </span>
-        <select
-          className={cn(
-            "h-7 w-full rounded border px-1 text-center text-[11px] font-black outline-none",
-            setTypeUi[type].badgeClassName,
-          )}
-          disabled={isPending}
-          onChange={(event) => {
-            const nextType = event.target.value as WorkoutSetType;
-
-            setType(nextType);
-            onPatch(set.id, {
-              type: nextType,
-            });
-          }}
-          value={type}
-        >
-          {workoutSetTypeOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {setTypeUi[option.value].shortLabel}
-            </option>
-          ))}
-        </select>
+    <div className="mt-5 rounded-tile bg-surface px-4 py-3.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="text-sm text-chalk-3">
+          Última vez, {setTypeUi[previous.setType].label.toLowerCase()}
+        </p>
+        <p className="type-figure text-xl">
+          {formatLoadKg(previous.loadKg)}
+          <span className="px-1.5 text-chalk-3">×</span>
+          {previous.reps}
+        </p>
       </div>
-
-      <input
-        className="mx-auto h-10 w-16 rounded border border-[#30323a] bg-[#07080b] px-2 text-center text-[15px] font-black outline-none focus:border-white lg:h-11 lg:w-full"
-        disabled={isPending}
-        inputMode="decimal"
-        onBlur={(event) => commitNumericField("loadKg", event.target.value)}
-        onChange={(event) => setLoadKg(event.target.value)}
-        value={loadKg}
-      />
-
-      <input
-        className="mx-auto h-10 w-16 rounded border border-[#30323a] bg-[#07080b] px-2 text-center text-[15px] font-black outline-none focus:border-white lg:h-11 lg:w-full"
-        disabled={isPending}
-        inputMode="numeric"
-        onBlur={(event) => commitNumericField("reps", event.target.value)}
-        onChange={(event) => setReps(event.target.value)}
-        value={reps}
-      />
-
-      <button
-        className={cn(
-          "ml-auto grid h-9 w-9 place-items-center rounded-md",
-          set.completed
-            ? "bg-[#35c995] text-[#071018]"
-            : "bg-[#2f3036] text-[#aeb6c7]",
-        )}
-        disabled={isPending}
-        onClick={(event) => {
-          event.stopPropagation();
-          onPatch(set.id, {
-            completed: !set.completed,
-          });
-        }}
-        type="button"
-      >
-        <AppIcon className="h-5 w-5" name="check" strokeWidth={3} />
-      </button>
+      {previous.log ? (
+        <p className="mt-2.5 border-t border-line pt-2.5 text-sm leading-relaxed text-chalk-2">
+          {previous.log}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-export function TrainingClient({ initialSession }: TrainingClientProps) {
+export function TrainingClient({
+  initialSession,
+}: {
+  initialSession: WorkoutSessionDto;
+}) {
   const router = useRouter();
-  const initialExercise = getCurrentExercise(initialSession);
-  const initialDraftState = buildExerciseDraftState(initialExercise);
   const [session, setSession] = useState(initialSession);
-  const [selectedSetId, setSelectedSetId] = useState<string | null>(
-    initialDraftState.selectedSetId,
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    currentIndexOf(initialSession),
   );
-  const [draftType, setDraftType] = useState<WorkoutSetType>(
-    initialDraftState.draftType,
-  );
-  const [draftLoadKg, setDraftLoadKg] = useState(initialDraftState.draftLoadKg);
-  const [draftReps, setDraftReps] = useState(initialDraftState.draftReps);
-  const [exerciseLog, setExerciseLog] = useState(initialDraftState.exerciseLog);
-  const [elapsedSeconds, setElapsedSeconds] = useState(() =>
-    Math.max(
-      0,
-      Math.floor((Date.now() - new Date(initialSession.startedAt).getTime()) / 1000),
-    ),
-  );
+  const exercise = session.exercises[currentIndex];
+  const [draft, setDraft] = useState(() => buildDraft(exercise));
+  const [logDraft, setLogDraft] = useState<string | null>(null);
+  const [openSetId, setOpenSetId] = useState<string | null>(null);
+  const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
+  const [rest, setRest] = useState<Rest | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const pendingRef = useRef(0);
+  // State is too late to stop a double tap, which lands before the re-render.
+  const isAddingRef = useRef(false);
+  const isLeavingRef = useRef(false);
+  const confirmedSessionRef = useRef(initialSession);
 
-  const currentExerciseIndex = useMemo(() => {
-    const index = session.exercises.findIndex(
-      (exercise) => exercise.order === session.currentExerciseOrder,
-    );
+  const openSet = exercise?.sets.find((set) => set.id === openSetId);
+  const parsedDraft = parseSetDraft(draft);
+  const pendingSets = session.exercises
+    .flatMap(({ sets }) => sets)
+    .filter((set) => !set.completed).length;
 
-    return index >= 0 ? index : 0;
-  }, [session.currentExerciseOrder, session.exercises]);
-  const currentExercise = session.exercises[currentExerciseIndex] ?? null;
-  const selectedSet =
-    currentExercise?.sets.find((set) => set.id === selectedSetId) ?? null;
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setElapsedSeconds(
-        Math.max(
-          0,
-          Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
-        ),
-      );
-    }, 1000);
-
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [session.startedAt]);
-
-  async function refreshSession(sessionId: string) {
-    const response = await fetch(`/api/workout-sessions/${sessionId}`);
+  async function refreshSession() {
+    const response = await fetch(`/api/workout-sessions/${session.id}`);
     const result = await parseApiResponse<WorkoutSessionResponseDto>(response);
 
-    setSession(result.session);
-  }
-
-  function runMutation(callback: () => Promise<void>) {
-    if (isPending) {
-      return;
-    }
-
-    setError(null);
-    setNotice(null);
-
-    startTransition(async () => {
-      try {
-        await callback();
-      } catch (mutationError) {
-        setError((mutationError as ParsedApiError).message);
-      }
-    });
-  }
-
-  function handleExerciseChange(nextIndex: number) {
-    const nextExercise = session.exercises[nextIndex];
-
-    if (!nextExercise) {
-      return;
-    }
-
-    runMutation(async () => {
-      const response = await fetch(`/api/workout-sessions/${session.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          currentExerciseOrder: nextExercise.order,
-        }),
-      });
-
-      const result = await parseApiResponse<WorkoutSessionResponseDto>(response);
-      const refreshedExercise = getCurrentExercise(result.session);
-      const nextDraftState = buildExerciseDraftState(refreshedExercise);
-
-      setSession(result.session);
-      setSelectedSetId(nextDraftState.selectedSetId);
-      setDraftType(nextDraftState.draftType);
-      setDraftLoadKg(nextDraftState.draftLoadKg);
-      setDraftReps(nextDraftState.draftReps);
-      setExerciseLog(nextDraftState.exerciseLog);
-    });
-  }
-
-  function handleSetPatch(
-    setId: string,
-    payload: Partial<Pick<WorkoutSetDto, "type" | "loadKg" | "reps" | "completed">>,
-  ) {
-    runMutation(async () => {
-      const response = await fetch(`/api/workout-sets/${setId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      await parseApiResponse<WorkoutSetResponseDto>(response);
-      await refreshSession(session.id);
-    });
-  }
-
-  function handleAddSet() {
-    if (!currentExercise) {
-      return;
-    }
-
-    const loadKg = Number(normalizeNumberInput(draftLoadKg));
-    const reps = Number(normalizeNumberInput(draftReps));
-
-    if (Number.isNaN(loadKg) || Number.isNaN(reps)) {
-      setError("Preencha carga e repeticoes com numeros validos.");
-      return;
-    }
-
-    runMutation(async () => {
-      const response = await fetch(
-        `/api/workout-sessions/${session.id}/exercises/${currentExercise.id}/sets`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            type: draftType,
-            loadKg,
-            reps: Math.round(reps),
-            completed: false,
-          }),
-        },
-      );
-
-      const result = await parseApiResponse<WorkoutSetResponseDto>(response);
-
-      setSelectedSetId(result.set.id);
-      await refreshSession(session.id);
-    });
-  }
-
-  function handleRepeatSet() {
-    if (!currentExercise) {
-      return;
-    }
-
-    runMutation(async () => {
-      const response = await fetch(
-        `/api/workout-sessions/${session.id}/exercises/${currentExercise.id}/sets/repeat-previous`,
-        {
-          method: "POST",
-        },
-      );
-      const result = await parseApiResponse<RepeatWorkoutSetResponseDto>(response);
-
-      setSelectedSetId(result.set.id);
-      await refreshSession(session.id);
-    });
-  }
-
-  function handleDeleteSelectedSet() {
-    if (!selectedSet) {
-      return;
-    }
-
-    runMutation(async () => {
-      const response = await fetch(`/api/workout-sets/${selectedSet.id}`, {
-        method: "DELETE",
-      });
-
-      await parseApiResponse(response);
-      setSelectedSetId(null);
-      await refreshSession(session.id);
-    });
-  }
-
-  function handleSaveLog() {
-    if (!currentExercise) {
-      return;
-    }
-
-    runMutation(async () => {
-      const response = await fetch(
-        `/api/workout-sessions/${session.id}/exercises/${currentExercise.id}/log`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            log: exerciseLog,
-          }),
-        },
-      );
-
-      await parseApiResponse(response);
-      setNotice("Log salvo.");
-      await refreshSession(session.id);
-    });
-  }
-
-  function handleCancelWorkout() {
-    if (!window.confirm("Cancelar este treino em progresso?")) {
-      return;
-    }
-
-    runMutation(async () => {
-      const response = await fetch(`/api/workout-sessions/${session.id}/cancel`, {
-        method: "POST",
-      });
-
-      await parseApiResponse(response);
-      router.push("/workouts");
+    if (result.session.status !== "in_progress") {
+      // Finished or cancelled elsewhere: let the server decide what to show.
       router.refresh();
-    });
+      return;
+    }
+
+    confirmedSessionRef.current = result.session;
+
+    if (pendingRef.current === 0) {
+      setSession(result.session);
+    }
   }
 
-  function handleFinishWorkout() {
-    runMutation(async () => {
-      const response = await fetch(`/api/workout-sessions/${session.id}/finish`, {
-        method: "POST",
+  /**
+   * Runs changes one at a time, in order, so no tap is lost while another is
+   * being saved. The screen already shows the change; the server confirms it
+   * once the queue is empty.
+   */
+  function enqueue<T>(task: () => Promise<T>): Promise<T | null> {
+    setError(null);
+    pendingRef.current += 1;
+
+    const run = queueRef.current.then(async () => {
+      let failure: unknown = null;
+      let result: T | null = null;
+
+      try {
+        result = await task();
+      } catch (taskError) {
+        failure = taskError;
+      }
+
+      pendingRef.current -= 1;
+
+      if (failure) {
+        setError(toUserMessage(failure));
+      }
+
+      if (pendingRef.current === 0) {
+        await refreshSession().catch((refreshError) => {
+          // Never leave a change on screen that the server did not accept.
+          setError(toUserMessage(refreshError));
+          setSession(confirmedSessionRef.current);
+        });
+      }
+
+      return result;
+    });
+
+    queueRef.current = run;
+
+    return run;
+  }
+
+  function send<T>(path: string, method: string, body?: unknown) {
+    return async () => {
+      const response = await fetch(path, {
+        method,
+        ...(body === undefined
+          ? {}
+          : {
+              body: JSON.stringify(body),
+              headers: { "Content-Type": "application/json" },
+            }),
       });
-      const result =
-        await parseApiResponse<FinishWorkoutSessionResponseDto>(response);
 
-      storeFinishedWorkoutSummary(session.id, result);
-      router.push(`/training/summary?sessionId=${session.id}`);
-    });
+      return parseApiResponse<T>(response);
+    };
   }
 
-  if (!currentExercise) {
+  function updateExercise(
+    exerciseId: string,
+    update: (exercise: SessionExerciseDto) => SessionExerciseDto,
+  ) {
+    setSession((current) => ({
+      ...current,
+      exercises: current.exercises.map((item) =>
+        item.id === exerciseId ? update(item) : item,
+      ),
+    }));
+  }
+
+  if (!exercise) {
     return null;
   }
 
+  const exercisePath = `/api/workout-sessions/${session.id}/exercises/${exercise.id}`;
+
+  function saveLog() {
+    const log = logDraft?.trim();
+
+    setLogDraft(null);
+
+    if (log === undefined || log === (exercise!.log ?? "")) {
+      return;
+    }
+
+    updateExercise(exercise!.id, (item) => ({ ...item, log }));
+    void enqueue(send(`${exercisePath}/log`, "PATCH", { log }));
+  }
+
+  function selectExercise(index: number) {
+    const next = session.exercises[index];
+
+    if (!next || index === currentIndex) {
+      return;
+    }
+
+    saveLog();
+    setCurrentIndex(index);
+    setDraft(buildDraft(next));
+    setOpenSetId(null);
+    window.scrollTo({ top: 0 });
+    void enqueue(
+      send(`/api/workout-sessions/${session.id}`, "PATCH", {
+        currentExerciseOrder: next.order,
+      }),
+    );
+  }
+
+  function startRest() {
+    setRest(createRest(exercise?.plan?.restSeconds ?? 90));
+  }
+
+  function patchSet(setId: string, patch: SetPatch) {
+    updateExercise(exercise!.id, (item) => ({
+      ...item,
+      sets: item.sets.map((set) =>
+        set.id === setId ? { ...set, ...patch } : set,
+      ),
+    }));
+
+    if (patch.completed !== undefined) {
+      if (patch.completed) {
+        startRest();
+      } else {
+        setRest(null);
+      }
+    }
+
+    void enqueue(send(`/api/workout-sets/${setId}`, "PATCH", patch));
+  }
+
+  async function addSet(completed: boolean) {
+    if (!parsedDraft || isAddingRef.current) {
+      return;
+    }
+
+    const targetId = exercise!.id;
+
+    isAddingRef.current = true;
+    setIsAdding(true);
+
+    const result = await enqueue(
+      send<WorkoutSetResponseDto>(`${exercisePath}/sets`, "POST", {
+        ...parsedDraft,
+        completed,
+      }),
+    );
+
+    if (result) {
+      if (completed) {
+        startRest();
+      }
+
+      updateExercise(targetId, (item) =>
+        item.sets.some((set) => set.id === result.set.id)
+          ? item
+          : { ...item, sets: [...item.sets, result.set] },
+      );
+    }
+
+    isAddingRef.current = false;
+    setIsAdding(false);
+  }
+
+  async function repeatSet() {
+    const lastSet = exercise!.sets.at(-1);
+
+    if (isAddingRef.current || !lastSet) {
+      return;
+    }
+
+    isAddingRef.current = true;
+    setIsAdding(true);
+    await enqueue(send(`${exercisePath}/sets/repeat-previous`, "POST"));
+    isAddingRef.current = false;
+    setIsAdding(false);
+  }
+
+  function removeSet(setId: string) {
+    setOpenSetId(null);
+    updateExercise(exercise!.id, (item) => ({
+      ...item,
+      sets: item.sets.filter((set) => set.id !== setId),
+    }));
+    void enqueue(send(`/api/workout-sets/${setId}`, "DELETE"));
+  }
+
+  async function leave(action: "cancel" | "finish") {
+    if (isLeavingRef.current) {
+      return;
+    }
+
+    isLeavingRef.current = true;
+    setIsLeaving(true);
+    setError(null);
+
+    if (action === "finish") {
+      saveLog();
+    }
+
+    // Every change typed before this tap has to reach the server first.
+    await queueRef.current;
+
+    try {
+      const result = await send<FinishWorkoutSessionResponseDto>(
+        `/api/workout-sessions/${session.id}/${action}`,
+        "POST",
+      )();
+
+      if (action === "finish") {
+        storeFinishedWorkoutSummary(session.id, result);
+        router.replace(`/training/summary?sessionId=${session.id}`);
+      } else {
+        router.replace("/workouts");
+        router.refresh();
+      }
+    } catch (leaveError) {
+      setOpenDialog(null);
+      isLeavingRef.current = false;
+      setIsLeaving(false);
+      setError(toUserMessage(leaveError));
+    }
+  }
+
+  const validSets = countValidSets(exercise.sets);
+  const emptyExercises = session.exercises.filter(
+    ({ sets }) => sets.length === 0,
+  ).length;
+  const hasAnySet = session.exercises.some(({ sets }) => sets.length > 0);
+  const isLastExercise = currentIndex === session.exercises.length - 1;
+
   return (
-    <>
-      <header className="flex h-[69px] items-center justify-between border-b border-[#23242a] px-4 lg:mx-auto lg:max-w-[1180px] lg:border-b-0 lg:px-10 lg:pt-8">
-        <div className="flex items-center gap-3">
-          <h1 className="text-[19px] font-black uppercase leading-none tracking-[-0.04em]">
+    <div
+      data-plate={workoutPlate({
+        name: session.templateName,
+        focus: session.focus,
+      })}
+    >
+      <header className="flex items-center gap-3">
+        <Link
+          aria-label="Minimizar treino"
+          className={iconButtonClass()}
+          href="/dashboard"
+        >
+          <ChevronDown strokeWidth={1.75} />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate leading-tight font-bold">
             {session.templateName}
           </h1>
-          <span className="flex items-center gap-1 rounded border border-[#174789] bg-[#071c3d] px-2 py-1 font-mono text-[12px] text-[#2f7bff]">
-            <AppIcon className="h-3.5 w-3.5" name="timer" />
-            {formatDurationClock(elapsedSeconds)}
-          </span>
+          <p className="text-sm leading-tight font-medium text-chalk-3">
+            <Clock startedAt={session.startedAt} />
+          </p>
         </div>
-
         <button
-          className="rounded bg-[#241115] px-3 py-2 text-xs font-black uppercase text-[#ff9aa5]"
-          disabled={isPending}
-          onClick={handleCancelWorkout}
+          aria-label="Cancelar treino"
+          className={iconButtonClass()}
+          onClick={() => setOpenDialog("cancel")}
+          title="Cancelar treino"
           type="button"
         >
-          Cancelar
+          <X strokeWidth={1.75} />
+        </button>
+        <button
+          aria-label="Finalizar treino"
+          className={buttonClass({ variant: "secondary" })}
+          onClick={() => setOpenDialog("finish")}
+          type="button"
+        >
+          Finalizar
         </button>
       </header>
 
-      <div className="px-4 pb-48 pt-4 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-36 lg:pt-4">
-        <section className="relative">
-          <div className="pr-12">
-            <p className="text-xs font-black uppercase tracking-wide text-[#2f7bff]">
-              Exercicio {currentExerciseIndex + 1} de {session.exercises.length}
-            </p>
-            <h2 className="mt-2 text-[30px] font-black leading-8 tracking-[-0.07em]">
-              {currentExercise.exerciseName}
-            </h2>
-            <p className="mt-1 text-[14px] text-[#aeb6c7]">
-              Ultima vez:{" "}
-              <span className="font-black text-white">
-                {formatPreviousPerformance(currentExercise.previousPerformance)}
-              </span>
-            </p>
-            {currentExercise.previousPerformance?.log ? (
-              <div className="mt-3 rounded-md border border-[#2a2c33] bg-[#101116] px-3 py-2">
-                <p className="text-[11px] font-black uppercase tracking-wide text-[#7f9bd2]">
-                  Log anterior
+      <div className="mt-5 grid grid-cols-1 items-start gap-x-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <aside className="min-w-0 lg:order-2 lg:sticky lg:top-9">
+          <ExercisePicker
+            currentIndex={currentIndex}
+            exercises={session.exercises}
+            onSelect={selectExercise}
+          />
+          <Card className="mt-5 hidden p-5 lg:flex lg:gap-8">
+            <Figure
+              label="séries válidas"
+              value={session.summary.validSetCount}
+            />
+            <Figure
+              label="de volume"
+              value={formatCompactVolumeKg(session.summary.volumeKg)}
+            />
+          </Card>
+        </aside>
+
+        <div className="mt-5 min-w-0 lg:mt-0">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-chalk-3">
+                Exercício {currentIndex + 1} de {session.exercises.length}
+              </p>
+              <h2 className="type-title mt-1 break-words">
+                {exercise.exerciseName}
+              </h2>
+              {exercise.plan ? (
+                <p className="mt-2 text-chalk-2">
+                  {exercise.plan.plannedSets}{" "}
+                  {exercise.plan.plannedSets === 1 ? "série" : "séries"} de{" "}
+                  {formatRepRange(exercise.plan.targetRepRange)} repetições
                 </p>
-                <p className="mt-1 text-[13px] leading-5 text-[#d9deea]">
-                  {currentExercise.previousPerformance.log}
+              ) : null}
+              {exercise.plan?.note ? (
+                <p className="mt-1 text-sm text-chalk-3">
+                  {exercise.plan.note}
                 </p>
-              </div>
+              ) : null}
+            </div>
+            {exercise.exerciseId ? (
+              <Link
+                aria-label="Ver progressão do exercício"
+                className={iconButtonClass()}
+                href={`/progress/${exercise.exerciseId}`}
+              >
+                <TrendingUp strokeWidth={1.75} />
+              </Link>
             ) : null}
           </div>
 
-          {currentExercise.exerciseId ? (
-            <Link
-              aria-label="Historico do exercicio"
-              className="absolute right-0 top-0 grid h-10 w-10 place-items-center rounded-full bg-[#2a2b30] text-[#9fa5b3]"
-              href={`/progress/${currentExercise.exerciseId}`}
-            >
-              <AppIcon className="h-5 w-5" name="history" />
-            </Link>
-          ) : null}
-        </section>
+          <PreviousPerformance exercise={exercise} />
 
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {[
-            [String(session.summary.validSetCount), "Series validas"],
-            [formatCompactVolumeKg(session.summary.volumeKg), "Volume"],
-            [String(session.summary.prCount), "PRs"],
-          ].map(([value, label]) => (
-            <SurfaceCard className="px-3 py-4 text-center" key={label}>
-              <p className="text-[23px] font-black leading-none tracking-[-0.05em]">
-                {value}
-              </p>
-              <p className="mt-2 text-[11px] font-black uppercase text-[#aeb6c7]">
-                {label}
-              </p>
-            </SurfaceCard>
-          ))}
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <button
-            className="flex h-10 items-center justify-center gap-2 rounded bg-[#24262d] px-4 text-xs font-black uppercase text-[#b8bfce] disabled:opacity-50"
-            disabled={isPending || currentExerciseIndex === 0}
-            onClick={() => handleExerciseChange(currentExerciseIndex - 1)}
-            type="button"
-          >
-            <AppIcon className="h-4 w-4" name="back" />
-            Anterior
-          </button>
-          <button
-            className="flex h-10 items-center justify-center gap-2 rounded bg-[#24262d] px-4 text-xs font-black uppercase text-[#b8bfce] disabled:opacity-50"
-            disabled={isPending || currentExerciseIndex === session.exercises.length - 1}
-            onClick={() => handleExerciseChange(currentExerciseIndex + 1)}
-            type="button"
-          >
-            Proximo
-            <AppIcon className="h-4 w-4" name="arrowRight" />
-          </button>
-        </div>
-
-        <section className="mt-5 overflow-hidden rounded-xl border border-[#282a31] bg-[#111216] lg:mx-auto lg:max-w-[900px]">
-          <div className="grid grid-cols-[74px_78px_78px_48px] border-b border-[#282a31] px-3 py-3 text-center text-[11px] font-black uppercase tracking-wide text-[#aeb6c7] lg:grid-cols-[110px_minmax(160px,1fr)_minmax(160px,1fr)_64px] lg:px-5">
-            <span>Tipo</span>
-            <span>Carga</span>
-            <span>Reps</span>
-            <span>OK</span>
-          </div>
-
-          {currentExercise.sets.length > 0 ? (
-            currentExercise.sets.map((set) => (
-              <EditableSetRow
-                isPending={isPending}
-                isSelected={selectedSetId === set.id}
-                key={`${set.id}-${set.type}-${set.loadKg}-${set.reps}-${set.completed}`}
-                onPatch={handleSetPatch}
-                onSelect={() => setSelectedSetId(set.id)}
-                set={set}
-              />
-            ))
-          ) : (
-            <div className="px-4 py-5 text-sm font-semibold text-[#aeb6c7]">
-              Nenhuma serie registrada ainda.
-            </div>
-          )}
-        </section>
-
-        <SurfaceCard className="mt-4 px-4 py-4 lg:mx-auto lg:max-w-[900px]">
-          <div className="grid grid-cols-[88px_1fr_1fr] gap-2 lg:grid-cols-[150px_1fr_1fr]">
-            <label className="grid gap-1">
-              <span className="text-[10px] font-black uppercase text-[#aeb6c7]">
-                Tipo
-              </span>
-              <select
-                className="h-11 rounded border border-[#30323a] bg-[#07080b] px-2 text-sm font-black outline-none focus:border-white"
-                disabled={isPending}
-                onChange={(event) =>
-                  setDraftType(event.target.value as WorkoutSetType)
-                }
-                value={draftType}
-              >
-                {workoutSetTypeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
+          {exercise.sets.length > 0 ? (
+            <section aria-label="Séries registradas" className="mt-6">
+              <div className="flex items-baseline justify-between gap-4 px-1">
+                <h3 className="font-bold">
+                  {validSets}
+                  {exercise.plan ? ` de ${exercise.plan.plannedSets}` : ""}{" "}
+                  {(exercise.plan?.plannedSets ?? validSets) === 1
+                    ? "série válida"
+                    : "séries válidas"}
+                </h3>
+                <p className="text-sm font-medium text-chalk-3">
+                  {formatCompactVolumeKg(validVolumeKg(exercise.sets))}
+                </p>
+              </div>
+              <ol className="mt-3 grid gap-2">
+                {exercise.sets.map((set, index) => (
+                  <SetRow
+                    index={index}
+                    key={set.id}
+                    onOpen={() => setOpenSetId(set.id)}
+                    onPatch={(patch) => patchSet(set.id, patch)}
+                    set={set}
+                  />
                 ))}
-              </select>
-            </label>
-            <label className="grid gap-1">
-              <span className="text-[10px] font-black uppercase text-[#aeb6c7]">
-                Carga
+              </ol>
+            </section>
+          ) : null}
+
+          <div className="mt-6">
+            <SetComposer
+              canRepeat={exercise.sets.length > 0}
+              draft={draft}
+              equipment={exercise.equipment}
+              isAdding={isAdding}
+              onAdd={addSet}
+              onChange={setDraft}
+              onRepeat={repeatSet}
+            />
+          </div>
+
+          <div className="mt-6">
+            <label className="block">
+              <span className="flex items-baseline justify-between gap-3 px-1">
+                <span className="font-bold">Log do exercício</span>
+                <span className="text-[13px] text-chalk-3">
+                  Salva sozinho
+                </span>
               </span>
-              <input
-                className="h-11 rounded border border-[#30323a] bg-[#07080b] px-3 text-[16px] font-black outline-none focus:border-white"
-                disabled={isPending}
-                inputMode="decimal"
-                onChange={(event) => setDraftLoadKg(event.target.value)}
-                value={draftLoadKg}
-              />
-            </label>
-            <label className="grid gap-1">
-              <span className="text-[10px] font-black uppercase text-[#aeb6c7]">
-                Reps
-              </span>
-              <input
-                className="h-11 rounded border border-[#30323a] bg-[#07080b] px-3 text-[16px] font-black outline-none focus:border-white"
-                disabled={isPending}
-                inputMode="numeric"
-                onChange={(event) => setDraftReps(event.target.value)}
-                value={draftReps}
+              <textarea
+                className="mt-3 min-h-24 w-full resize-y rounded-tile border border-transparent bg-surface px-4 py-3 text-base leading-relaxed outline-none placeholder:text-chalk-3 focus:border-chalk-3"
+                maxLength={2000}
+                onBlur={saveLog}
+                onChange={(event) => setLogDraft(event.target.value)}
+                placeholder="Ex.: subir 2,5 kg quando fechar 10 limpas."
+                rows={3}
+                value={logDraft ?? exercise.log ?? ""}
               />
             </label>
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className={cn("mt-5 flex items-center justify-between gap-3", rest && "max-lg:mb-16")}>
             <button
-              className="flex h-11 items-center justify-center gap-2 rounded bg-[#24262d] text-xs font-black uppercase text-[#b8bfce] disabled:opacity-60"
-              disabled={isPending}
-              onClick={handleRepeatSet}
+              className={buttonClass({ variant: "ghost" })}
+              disabled={currentIndex === 0}
+              onClick={() => selectExercise(currentIndex - 1)}
               type="button"
             >
-              <AppIcon className="h-4 w-4" name="rotate" />
-              Repetir
+              <ChevronLeft />
+              Anterior
             </button>
-            <button
-              className="flex h-11 items-center justify-center gap-2 rounded bg-[#3268df] text-xs font-black uppercase text-[#071018] disabled:opacity-60"
-              disabled={isPending}
-              onClick={handleAddSet}
-              type="button"
-            >
-              <AppIcon className="h-4 w-4" name="plus" />
-              Adicionar
-            </button>
-            <button
-              className="flex h-11 items-center justify-center rounded border border-[#5d2f35] bg-[#241115] text-xs font-black uppercase text-[#ff9aa5] disabled:opacity-60"
-              disabled={isPending || !selectedSet}
-              onClick={handleDeleteSelectedSet}
-              type="button"
-            >
-              Remover
-            </button>
+            {isLastExercise ? (
+              <button
+                className={buttonClass({ variant: "secondary" })}
+                onClick={() => setOpenDialog("finish")}
+                type="button"
+              >
+                <Flag strokeWidth={1.75} />
+                Finalizar treino
+              </button>
+            ) : (
+              <button
+                className={buttonClass({ variant: "secondary" })}
+                onClick={() => selectExercise(currentIndex + 1)}
+                type="button"
+              >
+                Próximo
+                <ArrowRight />
+              </button>
+            )}
           </div>
-        </SurfaceCard>
+        </div>
+      </div>
 
-        <section className="mt-4 lg:mx-auto lg:max-w-[900px]">
-          <div className="mb-2 flex items-center justify-between">
-            <label
-              className="text-[12px] font-black uppercase tracking-wide text-[#d9deea]"
-              htmlFor="exercise-log"
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-linear-to-t from-bg from-70% to-transparent px-5 pt-8 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:pointer-events-none lg:from-transparent lg:pb-8">
+        {error ? (
+          <div className="pointer-events-auto mx-auto mb-2 flex max-w-[560px] items-center gap-2">
+            <Notice className="flex-1 bg-surface-3! shadow-xl">{error}</Notice>
+            <button
+              aria-label="Fechar aviso"
+              className={iconButtonClass("bg-surface-3!")}
+              onClick={() => setError(null)}
+              type="button"
             >
-              Log do exercicio
-            </label>
-            <span className="text-[11px] font-black uppercase tracking-wide text-[#747b8c]">
-              Opcional
-            </span>
+              <X strokeWidth={1.75} />
+            </button>
           </div>
-          <textarea
-            className="min-h-28 w-full resize-none rounded-md border border-[#30323a] bg-[#0b0c10] px-3 py-3 text-[15px] leading-5 text-white outline-none placeholder:text-[#6f7584] focus:border-white"
-            id="exercise-log"
-            onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-              setExerciseLog(event.target.value)
-            }
-            placeholder="Ex.: manter a carga e melhorar a execucao antes de progredir."
-            rows={4}
-            value={exerciseLog}
-          />
+        ) : null}
+        {rest ? (
+          <div className="pointer-events-auto mx-auto mb-2 max-w-[560px] lg:mb-0 lg:max-w-[360px]">
+            <RestTimer onChange={setRest} rest={rest} />
+          </div>
+        ) : null}
+        <div className="mx-auto flex max-w-[560px] items-center gap-2 lg:hidden">
           <button
-            className="mt-3 flex h-11 w-full items-center justify-center rounded border border-[#30323a] bg-[#111216] text-sm font-black uppercase text-white disabled:opacity-60"
-            disabled={isPending}
-            onClick={handleSaveLog}
+            className={buttonClass({
+              className: "min-w-0 flex-1",
+              size: "lg",
+            })}
+            disabled={!parsedDraft || isAdding}
+            onClick={() => addSet(true)}
             type="button"
           >
-            Salvar log
+            {parsedDraft ? (
+              <>
+                <Check strokeWidth={2.5} />
+                Concluir {formatLoadKg(parsedDraft.loadKg)} × {parsedDraft.reps}
+              </>
+            ) : (
+              "Informe carga e repetições"
+            )}
           </button>
-        </section>
+          <button
+            aria-label={isLastExercise ? "Finalizar treino" : "Próximo exercício"}
+            className={iconButtonClass("size-14!")}
+            onClick={() =>
+              isLastExercise
+                ? setOpenDialog("finish")
+                : selectExercise(currentIndex + 1)
+            }
+            type="button"
+          >
+            {isLastExercise ? <Flag strokeWidth={1.75} /> : <ChevronRight />}
+          </button>
+        </div>
+      </div>
 
-        {error ? (
-          <p className="mt-4 rounded border border-[#5d2f35] bg-[#241115] px-3 py-2 text-sm font-semibold text-[#ff9aa5]">
-            {error}
-          </p>
+      <Dialog
+        onClose={() => setOpenSetId(null)}
+        open={Boolean(openSet)}
+        title={`Série ${
+          exercise.sets.findIndex((set) => set.id === openSetId) + 1
+        }`}
+      >
+        {openSet ? (
+          <>
+            <SetTypeGrid
+              onChange={(type) => {
+                setOpenSetId(null);
+
+                if (type !== openSet.type) {
+                  patchSet(openSet.id, { type });
+                }
+              }}
+              value={openSet.type}
+            />
+            <button
+              className={buttonClass({
+                className: "mt-4 w-full",
+                size: "lg",
+                variant: "danger",
+              })}
+              onClick={() => removeSet(openSet.id)}
+              type="button"
+            >
+              <Trash2 strokeWidth={1.75} />
+              Remover série
+            </button>
+          </>
         ) : null}
+      </Dialog>
 
-        {notice ? (
-          <p className="mt-4 rounded border border-[#225943] bg-[#0e211a] px-3 py-2 text-sm font-semibold text-[#8ef0be]">
-            {notice}
-          </p>
-        ) : null}
-
-        <SurfaceCard className="mt-4 border-l-[3px] border-l-[#2f7bff] bg-[#08090c] px-4 py-4 lg:mx-auto lg:max-w-[900px]">
-          <MiniLabel className="text-[#2f7bff]">Resumo do exercicio</MiniLabel>
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-[18px] font-black">
-                {countValidSets(currentExercise.sets)} series validas
-              </h3>
-              <p className="mt-1 text-sm text-[#aeb6c7]">
-                {currentExercise.sets.length} series totais registradas
-              </p>
-            </div>
-            <p className="font-mono text-[15px] font-black">
-              {formatCompactVolumeKg(
-                currentExercise.sets
-                  .filter((set) => set.completed && set.countsForVolume)
-                  .reduce((total, set) => total + set.loadKg * set.reps, 0),
-              )}
+      <ConfirmDialog
+        cancelLabel="Continuar treinando"
+        confirmLabel={isLeaving ? "Finalizando..." : "Finalizar treino"}
+        isPending={isLeaving}
+        onClose={() => setOpenDialog(null)}
+        onConfirm={() => leave("finish")}
+        open={openDialog === "finish"}
+        title={hasAnySet ? "Finalizar o treino?" : "Nenhuma série registrada"}
+        tone="primary"
+      >
+        {hasAnySet ? (
+          <>
+            <p>
+              {session.summary.validSetCount}{" "}
+              {session.summary.validSetCount === 1
+                ? "série válida"
+                : "séries válidas"}{" "}
+              e {formatCompactVolumeKg(session.summary.volumeKg)} de volume.
             </p>
-          </div>
-        </SurfaceCard>
-      </div>
+            {pendingSets > 0 ? (
+              <p className="mt-2">
+                {pendingSets === 1
+                  ? "1 série não foi marcada como concluída e não vai contar."
+                  : `${pendingSets} séries não foram marcadas como concluídas e não vão contar.`}
+              </p>
+            ) : null}
+            {emptyExercises > 0 ? (
+              <p className="mt-2">
+                {emptyExercises === 1
+                  ? "1 exercício ficou sem séries."
+                  : `${emptyExercises} exercícios ficaram sem séries.`}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          "Se finalizar agora, a sessão entra vazia no histórico. Para descartar, volte e toque em cancelar treino."
+        )}
+      </ConfirmDialog>
 
-      <div className="desktop-action-bar fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 shadow-[0_-24px_42px_rgba(49,196,141,0.16)] lg:sticky lg:bottom-0 lg:left-auto lg:mx-auto lg:max-w-[1180px] lg:translate-x-0 lg:bg-[#07080b] lg:px-10 lg:pb-5 lg:pt-4">
-        <button
-          className="flex h-[53px] w-full items-center justify-center gap-3 rounded bg-[#35bd91] text-[16px] font-black uppercase text-[#071018] disabled:opacity-60"
-          disabled={isPending}
-          onClick={handleFinishWorkout}
-          type="button"
-        >
-          <AppIcon className="h-5 w-5" name="check" strokeWidth={3} />
-          Finalizar treino
-        </button>
-      </div>
-    </>
+      <ConfirmDialog
+        cancelLabel="Continuar treinando"
+        confirmLabel={isLeaving ? "Cancelando..." : "Cancelar treino"}
+        isPending={isLeaving}
+        onClose={() => setOpenDialog(null)}
+        onConfirm={() => leave("cancel")}
+        open={openDialog === "cancel"}
+        title="Cancelar o treino?"
+      >
+        As séries desta sessão não entram no histórico nem nos recordes.
+      </ConfirmDialog>
+    </div>
   );
 }

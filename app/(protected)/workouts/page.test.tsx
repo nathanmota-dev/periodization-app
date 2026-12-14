@@ -94,7 +94,7 @@ describe("Workouts page", () => {
     const html = renderToStaticMarkup(result);
 
     expect(html).toContain("Lower A");
-    expect(html).toContain("3 de 6 exercícios completos");
+    expect(html).toContain("3 de 6 exercícios iniciados");
     expect(html).toContain("18 séries");
     expect(html).toContain("Sem histórico");
     expect(html).toContain("/workouts/template_1");

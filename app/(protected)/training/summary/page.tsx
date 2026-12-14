@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { MobileShell } from "@/app/components/mobile-ui";
+import { AppShell } from "@/app/components/app-shell";
 import { fetchProtectedApi } from "@/app/internal-api";
 import { workoutSessionResponseSchema } from "@/lib/workouts/dtos";
 
@@ -41,8 +41,8 @@ export default async function TrainingSummary({
   }
 
   return (
-    <MobileShell activeNav="workouts">
+    <AppShell active="training">
       <TrainingSummaryClient key={data.session.id} session={data.session} />
-    </MobileShell>
+    </AppShell>
   );
 }

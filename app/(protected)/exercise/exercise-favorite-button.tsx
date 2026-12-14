@@ -1,17 +1,20 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
-import { AppIcon, cn } from "@/app/components/mobile-ui";
+import { cn } from "@/app/components/ui";
 
 type ExerciseFavoriteButtonProps = {
   exerciseId: string;
+  exerciseName: string;
   isFavorite: boolean;
 };
 
 export function ExerciseFavoriteButton({
   exerciseId,
+  exerciseName,
   isFavorite,
 }: ExerciseFavoriteButtonProps) {
   const router = useRouter();
@@ -49,22 +52,23 @@ export function ExerciseFavoriteButton({
 
   return (
     <button
-      aria-label={`${
-        optimisticFavorite ? "Remover" : "Adicionar"
-      } favorito`}
+      aria-label={
+        optimisticFavorite
+          ? `Remover ${exerciseName} dos favoritos`
+          : `Favoritar ${exerciseName}`
+      }
       aria-pressed={optimisticFavorite}
       className={cn(
-        "grid h-9 w-9 shrink-0 place-items-center transition-opacity",
-        optimisticFavorite ? "text-[#2f7bff]" : "text-[#3a3d46]",
-        isPending && "opacity-60",
+        "grid size-12 shrink-0 place-items-center rounded-full transition hover:bg-surface-3 active:scale-90",
+        optimisticFavorite ? "text-chalk" : "text-chalk-3",
       )}
       disabled={isPending}
       onClick={handleToggle}
       type="button"
     >
-      <AppIcon
-        className="h-5 w-5"
-        name={optimisticFavorite ? "heartFilled" : "heart"}
+      <Heart
+        className={cn("size-5", optimisticFavorite && "fill-current")}
+        strokeWidth={1.75}
       />
     </button>
   );

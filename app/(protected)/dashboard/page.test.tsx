@@ -1,4 +1,4 @@
-import { isValidElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { headersMock, navigationMock } = vi.hoisted(() => ({
@@ -50,28 +50,6 @@ const dashboardPayload = {
   ],
 };
 
-function collectText(node: ReactNode): string[] {
-  if (node === null || node === undefined || typeof node === "boolean") {
-    return [];
-  }
-
-  if (typeof node === "string" || typeof node === "number") {
-    return [String(node)];
-  }
-
-  if (Array.isArray(node)) {
-    return node.flatMap(collectText);
-  }
-
-  if (isValidElement(node)) {
-    const props = node.props as { children?: ReactNode };
-
-    return collectText(props.children);
-  }
-
-  return [];
-}
-
 function mockRequestHeaders() {
   headersMock.headers.mockResolvedValue({
     get: (key: string) => {
@@ -98,25 +76,57 @@ function mockFetchResponse(body: unknown, init?: ResponseInit) {
   );
 }
 
+function mockApi(bodyByPath: Record<string, unknown>) {
+  vi.mocked(fetch).mockImplementation(async (input) => {
+    const { pathname, search } = new URL(String(input));
+    const body = bodyByPath[`${pathname}${search}`];
+
+    if (body === undefined) {
+      throw new Error(`Unexpected request: ${pathname}${search}`);
+    }
+
+    return Response.json(body);
+  });
+}
+
 describe("Dashboard page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal("fetch", vi.fn());
     mockRequestHeaders();
+    vi.useFakeTimers({ now: new Date("2026-06-17T12:00:00.000Z") });
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   it("loads dashboard data from the API", async () => {
-    mockFetchResponse(dashboardPayload);
+    mockApi({
+      "/api/dashboard": dashboardPayload,
+      "/api/workout-sessions/active": { session: null },
+      "/api/stats/overview?period=week": {
+        period: "week",
+        frequency: { workoutsCompleted: 4, targetWorkoutDays: 5 },
+        validSets: { total: 72 },
+        weeklyValidSetsChart: [],
+        muscleGroupDistribution: [],
+        recentPr: null,
+      },
+      "/api/workout-sessions?period=7d": {
+        summary: { workoutsInPeriod: 0, validSetsInPeriod: 0, prsInPeriod: 0 },
+        sessions: [],
+      },
+    });
 
     const result = await Dashboard();
-    const text = collectText(result);
+    const html = renderToStaticMarkup(result);
 
-    expect(text.join("")).toContain("Bom dia, Ana");
-    expect(text.join("")).toContain("72");
+    expect(html).toContain("Bom dia, Ana");
+    expect(html).toContain("Upper A");
+    expect(html).toContain("72");
+    expect(html).toContain("/history/session_1");
     expect(fetch).toHaveBeenCalledWith("http://localhost/api/dashboard", {
       cache: "no-store",
       headers: expect.objectContaining({

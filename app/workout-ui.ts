@@ -1,3 +1,4 @@
+import { TIME_ZONE } from "@/lib/dates";
 import type {
   PersonalRecordDto,
   PreviousPerformanceDto,
@@ -13,60 +14,28 @@ type SetTypeUi = {
   badgeClassName: string;
 };
 
+/**
+ * Tone says the role of the set, so hue stays free for the plate color:
+ * filled is the main set, light is a working set, outlined does not count.
+ */
+const mainSet = "bg-plate text-plate-ink";
+const workingSet = "bg-surface-3 text-chalk";
+const lightSet = "text-chalk-2 ring-1 ring-inset ring-chalk-3/50";
+
 export const setTypeUi: Record<WorkoutSetType, SetTypeUi> = {
-  warm_up: {
-    label: "Warm-up",
-    shortLabel: "W",
-    badgeClassName: "bg-[#2f3036] text-[#d3d7df]",
-  },
-  feeder: {
-    label: "Feeder",
-    shortLabel: "F",
-    badgeClassName:
-      "border border-[#1f4c91] bg-[#0f2a52] text-[#62a2ff]",
-  },
-  top_set: {
-    label: "Top set",
-    shortLabel: "T",
-    badgeClassName:
-      "border border-[#62318c] bg-[#35124c] text-[#d782ff]",
-  },
-  back_off: {
-    label: "Back-off",
-    shortLabel: "B",
-    badgeClassName:
-      "border border-[#6d3cab] bg-[#2b185c] text-[#c084fc]",
-  },
-  normal: {
-    label: "Normal",
-    shortLabel: "N",
-    badgeClassName:
-      "border border-[#0d664f] bg-[#063528] text-[#31c48d]",
-  },
-  drop_set: {
-    label: "Drop set",
-    shortLabel: "D",
-    badgeClassName:
-      "border border-[#7c2d12] bg-[#34140a] text-[#fb923c]",
-  },
+  warm_up: { label: "Warm-up", shortLabel: "W", badgeClassName: lightSet },
+  feeder: { label: "Feeder", shortLabel: "F", badgeClassName: lightSet },
+  top_set: { label: "Top set", shortLabel: "T", badgeClassName: mainSet },
+  back_off: { label: "Back-off", shortLabel: "B", badgeClassName: workingSet },
+  normal: { label: "Normal", shortLabel: "N", badgeClassName: workingSet },
+  drop_set: { label: "Drop set", shortLabel: "D", badgeClassName: workingSet },
   rest_pause: {
     label: "Rest-pause",
     shortLabel: "RP",
-    badgeClassName:
-      "border border-[#9d174d] bg-[#4a0e27] text-[#f472b6]",
+    badgeClassName: workingSet,
   },
-  failure: {
-    label: "Falha",
-    shortLabel: "X",
-    badgeClassName:
-      "border border-[#9f1239] bg-[#3f0d1f] text-[#fb7185]",
-  },
-  partial: {
-    label: "Partial",
-    shortLabel: "P",
-    badgeClassName:
-      "border border-[#4b5563] bg-[#111827] text-[#cbd5e1]",
-  },
+  failure: { label: "Falha", shortLabel: "X", badgeClassName: workingSet },
+  partial: { label: "Partial", shortLabel: "P", badgeClassName: lightSet },
 };
 
 export const workoutSetTypeOptions = Object.entries(setTypeUi).map(
@@ -86,7 +55,7 @@ export function formatCompactVolumeKg(value: number) {
   if (value >= 1000) {
     return `${(value / 1000).toLocaleString("pt-BR", {
       maximumFractionDigits: 1,
-    })}t`;
+    })} t`;
   }
 
   return formatLoadKg(value);
@@ -106,23 +75,24 @@ export function formatDurationClock(durationSeconds: number) {
 
 export function formatSessionDateTime(value: string) {
   return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
+    day: "numeric",
+    month: "long",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: TIME_ZONE,
   }).format(new Date(value));
 }
 
 export function formatPrValue(pr: PersonalRecordDto) {
   switch (pr.type) {
     case "load":
-      return `${formatLoadKg(pr.loadKg ?? 0)} x ${pr.reps ?? 0}`;
+      return `${formatLoadKg(pr.loadKg ?? 0)} × ${pr.reps ?? 0}`;
     case "reps":
       return `${pr.reps ?? 0} reps com ${formatLoadKg(pr.loadKg ?? 0)}`;
     case "volume":
       return formatCompactVolumeKg(pr.volumeKg ?? 0);
     case "estimated_1rm":
-      return formatLoadKg(pr.estimatedOneRmKg ?? 0);
+      return formatLoadKg(Math.round((pr.estimatedOneRmKg ?? 0) * 10) / 10);
   }
 }
 
@@ -131,7 +101,7 @@ export function formatPrType(pr: PersonalRecordDto) {
     case "load":
       return "Carga";
     case "reps":
-      return "Repeticoes";
+      return "Repetições";
     case "volume":
       return "Volume";
     case "estimated_1rm":
@@ -143,14 +113,14 @@ export function formatPreviousPerformance(
   previousPerformance?: PreviousPerformanceDto,
 ) {
   if (!previousPerformance) {
-    return "Sem historico";
+    return "Sem histórico";
   }
 
   const setType = setTypeUi[previousPerformance.setType];
 
-  return `${formatLoadKg(previousPerformance.loadKg)} x ${
+  return `${formatLoadKg(previousPerformance.loadKg)} × ${
     previousPerformance.reps
-  } • ${setType.label}`;
+  }, ${setType.label}`;
 }
 
 export function countValidSets(sets: WorkoutSetDto[]) {
@@ -169,4 +139,24 @@ export function buildExerciseSummary(
     validSetCount: countValidSets(exercise.sets),
     prCount,
   };
+}
+
+export function validVolumeKg(sets: WorkoutSetDto[]) {
+  return sets
+    .filter((set) => set.completed && set.countsForVolume)
+    .reduce((total, set) => total + set.loadKg * set.reps, 0);
+}
+
+/** Accepts "82,5" and "82.5". Returns null for empty, negative or invalid text. */
+export function parseDecimal(value: string) {
+  const text = value.trim().replace(",", ".");
+  const parsed = Number(text);
+
+  return text && Number.isFinite(parsed) && parsed >= 0
+    ? Math.round(parsed * 100) / 100
+    : null;
+}
+
+export function formatDecimal(value: number) {
+  return String(Math.round(value * 100) / 100).replace(".", ",");
 }

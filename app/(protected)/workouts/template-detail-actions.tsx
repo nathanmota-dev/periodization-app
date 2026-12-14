@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Copy, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
-import { parseApiResponse, type ParsedApiError } from "@/app/client-api";
+import { ConfirmDialog } from "@/app/components/dialog";
+import { iconButtonClass, Notice } from "@/app/components/ui";
+import { parseApiResponse, toUserMessage } from "@/app/client-api";
 
 import type {
   DeleteWorkoutTemplateResponseDto,
@@ -12,13 +15,16 @@ import type {
 
 type TemplateDetailActionsProps = {
   templateId: string;
+  templateName: string;
 };
 
 export function TemplateDetailActions({
   templateId,
+  templateName,
 }: TemplateDetailActionsProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function handleDuplicate() {
@@ -45,13 +51,13 @@ export function TemplateDetailActions({
 
         router.push(`/workouts/${result.template.id}`);
       } catch (duplicateError) {
-        setError((duplicateError as ParsedApiError).message);
+        setError(toUserMessage(duplicateError));
       }
     });
   }
 
   function handleDelete() {
-    if (isPending || !window.confirm("Excluir este template?")) {
+    if (isPending) {
       return;
     }
 
@@ -67,36 +73,50 @@ export function TemplateDetailActions({
         router.push("/workouts");
         router.refresh();
       } catch (deleteError) {
-        setError((deleteError as ParsedApiError).message);
+        setIsConfirmingDelete(false);
+        setError(toUserMessage(deleteError));
       }
     });
   }
 
   return (
-    <div className="mt-5">
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          className="flex h-11 items-center justify-center rounded border border-[#30323a] bg-[#111216] text-xs font-black uppercase text-[#b8bfce] disabled:opacity-60"
-          disabled={isPending}
-          onClick={handleDuplicate}
-          type="button"
-        >
-          Duplicar
-        </button>
-        <button
-          className="flex h-11 items-center justify-center rounded border border-[#5d2f35] bg-[#241115] text-xs font-black uppercase text-[#ff9aa5] disabled:opacity-60"
-          disabled={isPending}
-          onClick={handleDelete}
-          type="button"
-        >
-          Excluir
-        </button>
-      </div>
+    <>
+      <button
+        aria-label="Duplicar treino"
+        className={iconButtonClass()}
+        disabled={isPending}
+        onClick={handleDuplicate}
+        title="Duplicar treino"
+        type="button"
+      >
+        <Copy strokeWidth={1.75} />
+      </button>
+      <button
+        aria-label="Excluir treino"
+        className={iconButtonClass()}
+        disabled={isPending}
+        onClick={() => setIsConfirmingDelete(true)}
+        title="Excluir treino"
+        type="button"
+      >
+        <Trash2 strokeWidth={1.75} />
+      </button>
       {error ? (
-        <p className="mt-3 rounded border border-[#5d2f35] bg-[#241115] px-3 py-2 text-sm font-semibold text-[#ff9aa5]">
+        <Notice className="fixed inset-x-5 top-5 z-50 mx-auto max-w-md shadow-2xl">
           {error}
-        </p>
+        </Notice>
       ) : null}
-    </div>
+      <ConfirmDialog
+        confirmLabel={isPending ? "Excluindo..." : "Excluir treino"}
+        isPending={isPending}
+        onClose={() => setIsConfirmingDelete(false)}
+        onConfirm={handleDelete}
+        open={isConfirmingDelete}
+        title={`Excluir ${templateName}?`}
+      >
+        O treino sai da sua lista. As sessões que você já fez continuam no
+        histórico.
+      </ConfirmDialog>
+    </>
   );
 }

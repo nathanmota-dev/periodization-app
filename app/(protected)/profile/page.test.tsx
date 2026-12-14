@@ -101,17 +101,13 @@ describe("Profile page", () => {
         "AS",
         "Ana Silva",
         "ana@example.com",
-        "7",
-        "84",
-        "3",
-        "KG",
-        "Claro",
+        "kg",
         "120 segundos",
       ]),
     );
   });
 
-  it("renders the locked admin area for non-admin users", async () => {
+  it("hides the admin area from non-admin users", async () => {
     profileServiceMock.getProfile.mockResolvedValue(
       makeProfile({ role: "user" }),
     );
@@ -120,12 +116,6 @@ describe("Profile page", () => {
     const text = collectText(result);
 
     expect(hasElementType(result, AdminExercisesPanel)).toBe(false);
-    expect(text).toEqual(
-      expect.arrayContaining([
-        "Área admin",
-        "Gerenciamento de exercícios globais disponível apenas para administradores.",
-        "Bloqueado",
-      ]),
-    );
+    expect(text).toContain("Ana Silva");
   });
 });

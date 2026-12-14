@@ -47,6 +47,19 @@ function mockFetchResponse(body: unknown, init?: ResponseInit) {
   );
 }
 
+function mockApi(bodyByPath: Record<string, unknown>) {
+  vi.mocked(fetch).mockImplementation(async (input) => {
+    const { pathname, search } = new URL(String(input));
+    const body = bodyByPath[`${pathname}${search}`];
+
+    if (body === undefined) {
+      throw new Error(`Unexpected request: ${pathname}${search}`);
+    }
+
+    return Response.json(body);
+  });
+}
+
 describe("Training page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -58,16 +71,54 @@ describe("Training page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders an empty state when there is no active session", async () => {
-    mockFetchResponse({
-      session: null,
+  it("offers to create a workout when there is nothing to start", async () => {
+    mockApi({
+      "/api/workout-sessions/active": { session: null },
+      "/api/workout-templates": { activeSession: null, templates: [] },
     });
 
     const result = await Training();
     const html = renderToStaticMarkup(result);
 
-    expect(html).toContain("Nenhuma sessao em progresso");
-    expect(html).toContain("/workouts");
+    expect(html).toContain("Você ainda não tem um treino");
+    expect(html).toContain("/workouts/new");
+  });
+
+  it("lists the workouts waiting longest first when there is no session", async () => {
+    const template = {
+      slug: "x",
+      focus: "Geral",
+      exerciseCount: 5,
+      estimatedDurationMinutes: 60,
+    };
+
+    mockApi({
+      "/api/workout-sessions/active": { session: null },
+      "/api/workout-templates": {
+        activeSession: null,
+        templates: [
+          {
+            ...template,
+            id: "recent",
+            name: "Push",
+            lastPerformedAt: "2026-06-15T17:00:00.000Z",
+          },
+          {
+            ...template,
+            id: "older",
+            name: "Pull",
+            lastPerformedAt: "2026-06-10T17:00:00.000Z",
+          },
+        ],
+      },
+    });
+
+    const html = renderToStaticMarkup(await Training());
+
+    expect(html.indexOf("/workouts/older")).toBeGreaterThan(-1);
+    expect(html.indexOf("/workouts/older")).toBeLessThan(
+      html.indexOf("/workouts/recent"),
+    );
   });
 
   it("renders the active workout session", async () => {
@@ -131,7 +182,8 @@ describe("Training page", () => {
 
     expect(html).toContain("Lower A");
     expect(html).toContain("Mesa Flexora");
-    expect(html).toContain("Salvar log");
+    expect(html).toContain("Log do exercício");
+    expect(html).toContain("Subir quando fechar limpo.");
     expect(html).toContain("Finalizar treino");
   });
 });

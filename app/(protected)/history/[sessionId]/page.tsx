@@ -1,20 +1,126 @@
+import { Check, ChevronLeft, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
-import { AppIcon, MobileShell, SurfaceCard, cn } from "@/app/components/mobile-ui";
+import { AppShell } from "@/app/components/app-shell";
+import {
+  BodyMap,
+  MuscleThumb,
+  toIntensity,
+} from "@/app/components/body-map";
+import { Plate } from "@/app/components/plate";
+import { SetTypeBadge } from "@/app/components/set-type";
+import {
+  Card,
+  cn,
+  Figure,
+  iconButtonClass,
+  PrBadge,
+} from "@/app/components/ui";
 import { fetchProtectedApi } from "@/app/internal-api";
+import { plateEngraving, workoutPlate } from "@/app/plates";
 import {
   countValidSets,
   formatCompactVolumeKg,
   formatSessionDateTime,
   setTypeUi,
+  validVolumeKg,
 } from "@/app/workout-ui";
-import { workoutSessionResponseSchema } from "@/lib/workouts/dtos";
+import {
+  workoutSessionResponseSchema,
+  type SessionExerciseDto,
+} from "@/lib/workouts/dtos";
 
 type SessionDetailPageProps = {
   params: Promise<{
     sessionId: string;
   }>;
 };
+
+function ExerciseCard({ exercise }: { exercise: SessionExerciseDto }) {
+  const validSets = countValidSets(exercise.sets);
+
+  return (
+    <Card className="p-4 sm:p-5">
+      <div className="flex items-center gap-4">
+        <MuscleThumb muscleGroup={exercise.muscleGroup} />
+        <div className="min-w-0 flex-1">
+          <h3 className="leading-snug font-bold">{exercise.exerciseName}</h3>
+          <p className="mt-0.5 text-[13px] text-chalk-3">
+            {validSets} {validSets === 1 ? "série válida" : "séries válidas"},{" "}
+            {formatCompactVolumeKg(validVolumeKg(exercise.sets))}
+          </p>
+        </div>
+        {exercise.exerciseId ? (
+          <Link
+            aria-label={`Ver progressão de ${exercise.exerciseName}`}
+            className={iconButtonClass()}
+            href={`/progress/${exercise.exerciseId}`}
+          >
+            <TrendingUp strokeWidth={1.75} />
+          </Link>
+        ) : null}
+      </div>
+
+      {exercise.sets.length > 0 ? (
+        <table className="mt-3 w-full text-left">
+          <thead className="sr-only">
+            <tr>
+              <th>Tipo</th>
+              <th>Carga</th>
+              <th>Repetições</th>
+              <th>Concluída</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {exercise.sets.map((set) => (
+              <tr
+                className={cn("h-14", !set.completed && "text-chalk-3")}
+                key={set.id}
+              >
+                <td className="w-12">
+                  <SetTypeBadge type={set.type} />
+                </td>
+                <td className="text-sm font-medium text-chalk-2">
+                  <span aria-hidden="true">{setTypeUi[set.type].label}</span>
+                </td>
+                <td className="type-figure text-right text-lg whitespace-nowrap tabular-nums">
+                  {set.loadKg.toLocaleString("pt-BR")}
+                  <span className="ml-1 text-xs font-semibold tracking-normal text-chalk-3">
+                    kg
+                  </span>
+                  <span className="px-1.5 text-chalk-3">×</span>
+                  {set.reps}
+                </td>
+                <td className="w-9 text-right">
+                  {set.completed ? (
+                    <Check
+                      aria-label="Concluída"
+                      className="ml-auto size-[18px] text-plate-bright"
+                      strokeWidth={2.5}
+                    />
+                  ) : (
+                    <span className="text-chalk-3">
+                      <span aria-hidden="true">–</span>
+                      <span className="sr-only">Não concluída</span>
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="mt-4 text-sm text-chalk-3">Nenhuma série registrada.</p>
+      )}
+
+      {exercise.log ? (
+        <p className="mt-3 rounded-tile bg-surface-2 px-4 py-3 text-sm leading-relaxed text-chalk-2">
+          {exercise.log}
+        </p>
+      ) : null}
+    </Card>
+  );
+}
 
 export default async function SessionDetailPage({
   params,
@@ -28,130 +134,81 @@ export default async function SessionDetailPage({
   const { session } = data;
 
   return (
-    <MobileShell activeNav="history">
-      <div className="px-4 pb-28 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-12 lg:pt-10">
-        <header className="flex items-center gap-3">
-          <Link
-            className="grid h-9 w-9 place-items-center rounded-full bg-[#26272d] text-[#aeb6c7]"
-            href="/history"
-          >
-            <AppIcon className="h-5 w-5" name="back" />
-          </Link>
-          <div>
-            <h1 className="text-[24px] font-black uppercase leading-7 tracking-[-0.06em]">
-              {session.templateName}
-            </h1>
-            <p className="text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
-              {formatSessionDateTime(session.finishedAt ?? session.startedAt)} •{" "}
-              {Math.max(0, Math.round((session.durationSeconds ?? 0) / 60))} min
-              • {session.summary.validSetCount} series validas
-            </p>
+    <AppShell active="history">
+      <div
+        data-plate={workoutPlate({
+          name: session.templateName,
+          focus: session.focus,
+        })}
+      >
+        <Link
+          aria-label="Voltar para o histórico"
+          className={iconButtonClass()}
+          href="/history"
+        >
+          <ChevronLeft strokeWidth={1.75} />
+        </Link>
+
+        <section className="relative isolate mt-5 overflow-hidden rounded-hero bg-surface p-6 sm:p-8">
+          <Plate
+            className="absolute! -top-16 -right-16 -z-10 w-[184px] sm:top-1/2 sm:-right-12 sm:w-[320px] sm:-translate-y-1/2"
+            engraving={plateEngraving(session.templateName)}
+          />
+          <p className="max-w-[60%] font-semibold text-chalk-2">
+            {formatSessionDateTime(session.finishedAt ?? session.startedAt)}
+          </p>
+          <h1 className="type-display mt-1 max-w-[10ch] break-words">
+            {session.templateName}
+          </h1>
+          {session.summary.prCount > 0 ? (
+            <div className="mt-4 flex">
+              <PrBadge>
+                {session.summary.prCount}{" "}
+                {session.summary.prCount === 1 ? "recorde" : "recordes"}
+              </PrBadge>
+            </div>
+          ) : null}
+          <div className="mt-9 flex flex-wrap gap-x-9 gap-y-5">
+            <Figure
+              label="de duração"
+              unit="min"
+              value={Math.max(
+                0,
+                Math.round((session.durationSeconds ?? 0) / 60),
+              )}
+            />
+            <Figure
+              label="séries válidas"
+              value={session.summary.validSetCount}
+            />
+            <Figure
+              label="de volume"
+              value={formatCompactVolumeKg(session.summary.volumeKg)}
+            />
           </div>
-        </header>
-
-        <section className="mt-5 grid grid-cols-3 gap-2">
-          {[
-            [String(session.summary.validSetCount), "Series validas"],
-            [String(session.summary.prCount), "PRs"],
-            [String(session.exercises.length), "Exercicios"],
-          ].map(([value, label]) => (
-            <SurfaceCard className="px-3 py-4 text-center" key={label}>
-              <p className="text-[25px] font-black leading-none tracking-[-0.05em]">
-                {value}
-              </p>
-              <p className="mt-2 text-[11px] font-black uppercase text-[#aeb6c7]">
-                {label}
-              </p>
-            </SurfaceCard>
-          ))}
         </section>
 
-        <section className="mt-6 space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
-          {session.exercises.map((exercise) => (
-            <SurfaceCard className="overflow-hidden bg-[#08090c]" key={exercise.id}>
-              <div className="flex items-center justify-between border-b border-[#24262d] px-4 py-3">
-                <div>
-                  <h2 className="text-[17px] font-black">{exercise.exerciseName}</h2>
-                  <p className="mt-1 text-[12px] text-[#aeb6c7]">
-                    {countValidSets(exercise.sets)} series validas •{" "}
-                    {formatCompactVolumeKg(
-                      exercise.sets
-                        .filter((set) => set.completed && set.countsForVolume)
-                        .reduce((total, set) => total + set.loadKg * set.reps, 0),
-                    )}
-                  </p>
-                </div>
-                {exercise.exerciseId ? (
-                  <Link
-                    className="rounded bg-[#3268df] px-3 py-2 text-xs font-black uppercase text-[#071018]"
-                    href={`/progress/${exercise.exerciseId}`}
-                  >
-                    Progresso
-                  </Link>
-                ) : (
-                  <AppIcon className="h-5 w-5 text-[#aeb6c7]" name="dumbbell" />
-                )}
-              </div>
-
-              {exercise.log ? (
-                <div className="border-b border-[#24262d] bg-[#10131a] px-4 py-3">
-                  <p className="text-[11px] font-black uppercase tracking-wide text-[#7f9bd2]">
-                    Log do exercicio
-                  </p>
-                  <p className="mt-1 text-[13px] leading-5 text-[#d9deea]">
-                    {exercise.log}
-                  </p>
-                </div>
-              ) : null}
-
-              <div className="grid grid-cols-[48px_1fr_1fr_44px] px-4 py-2 text-center text-[11px] font-black uppercase tracking-wide text-[#aeb6c7]">
-                <span>Tipo</span>
-                <span>Carga</span>
-                <span>Reps</span>
-                <span>OK</span>
-              </div>
-
-              {exercise.sets.map((set) => (
-                <div
-                  className="grid grid-cols-[48px_1fr_1fr_44px] items-center border-t border-[#1f2128] px-4 py-3 text-center"
-                  key={set.id}
-                >
-                  <div className="flex justify-center">
-                    <span
-                      className={cn(
-                        "grid h-6 min-w-6 place-items-center rounded px-1 text-[11px] font-black",
-                        setTypeUi[set.type].badgeClassName,
-                      )}
-                    >
-                      {setTypeUi[set.type].shortLabel}
-                    </span>
-                  </div>
-                  <span className="font-mono text-[15px] font-black">
-                    {set.loadKg} kg
-                  </span>
-                  <span className="font-mono text-[15px] font-black">
-                    {set.reps}
-                  </span>
-                  <div
-                    className={cn(
-                      "grid h-7 w-7 place-items-center rounded",
-                      set.completed
-                        ? "bg-[#35bd91] text-[#071018]"
-                        : "bg-[#2f3036] text-[#aeb6c7]",
-                    )}
-                  >
-                    {set.completed ? (
-                      <AppIcon className="h-4 w-4" name="check" strokeWidth={3} />
-                    ) : (
-                      <span className="text-xs font-black">-</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </SurfaceCard>
-          ))}
-        </section>
+        <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section aria-label="Exercícios" className="grid gap-3">
+            {session.exercises.map((exercise) => (
+              <ExerciseCard exercise={exercise} key={exercise.id} />
+            ))}
+          </section>
+          <Card className="p-6 lg:sticky lg:top-9">
+            <h2 className="type-heading">Músculos trabalhados</h2>
+            <BodyMap
+              className="mt-4 h-[270px]"
+              intensityByGroup={toIntensity(
+                session.exercises.map((exercise) => ({
+                  muscleGroup: exercise.muscleGroup,
+                  value: countValidSets(exercise.sets),
+                })),
+              )}
+              label={`Músculos trabalhados em ${session.templateName}`}
+            />
+          </Card>
+        </div>
       </div>
-    </MobileShell>
+    </AppShell>
   );
 }

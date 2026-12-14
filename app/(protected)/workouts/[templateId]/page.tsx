@@ -1,12 +1,24 @@
+import { ArrowRight, ChevronLeft, Pencil, Play } from "lucide-react";
 import Link from "next/link";
 
-import { fetchProtectedApi } from "@/app/internal-api";
+import { AppShell } from "@/app/components/app-shell";
 import {
-  AppIcon,
-  MiniLabel,
-  MobileShell,
-  SurfaceCard,
-} from "@/app/components/mobile-ui";
+  BodyMap,
+  MuscleThumb,
+  toIntensity,
+} from "@/app/components/body-map";
+import { Plate } from "@/app/components/plate";
+import {
+  buttonClass,
+  Card,
+  Figure,
+  iconButtonClass,
+  PrBadge,
+  SectionHeading,
+  textLinkClass,
+} from "@/app/components/ui";
+import { fetchProtectedApi } from "@/app/internal-api";
+import { plateEngraving, workoutPlate } from "@/app/plates";
 import { formatCompactVolumeKg } from "@/app/workout-ui";
 import { workoutTemplateDetailResponseSchema } from "@/lib/workouts/dtos";
 
@@ -19,8 +31,15 @@ type WorkoutTemplateDetailPageProps = {
   }>;
 };
 
-function summaryValue(value?: string) {
-  return value ?? "Sem hist.";
+function formatRest(seconds: number) {
+  if (seconds < 60) {
+    return `${seconds} s`;
+  }
+
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+
+  return rest ? `${minutes} min ${rest} s` : `${minutes} min`;
 }
 
 export default async function WorkoutTemplateDetailPage({
@@ -33,130 +52,169 @@ export default async function WorkoutTemplateDetailPage({
     { notFoundOn404: true },
   );
   const { template, lastSession } = data;
+  const plannedSets = template.exercises.reduce(
+    (total, exercise) => total + exercise.plannedSets,
+    0,
+  );
 
   return (
-    <MobileShell activeNav="workouts">
-      <div className="px-4 pb-44 pt-5 lg:mx-auto lg:max-w-[1180px] lg:px-10 lg:pb-36 lg:pt-10">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              className="grid h-9 w-9 place-items-center rounded-full bg-[#26272d] text-[#aeb6c7]"
-              href="/workouts"
-            >
-              <AppIcon className="h-5 w-5" name="back" />
-            </Link>
-            <div>
-              <h1 className="text-[24px] font-black uppercase leading-7 tracking-[-0.06em]">
-                {template.name}
-              </h1>
-              <p className="text-xs font-black uppercase tracking-wide text-[#aeb6c7]">
-                {template.focus}
-              </p>
-            </div>
-          </div>
-
+    <AppShell active="workouts">
+      <div data-plate={workoutPlate(template)}>
+        <header className="flex items-center justify-between gap-3">
           <Link
-            className="rounded bg-[#24262d] px-3 py-2 text-xs font-black uppercase text-[#b8bfce]"
-            href={`/workouts/${template.id}/edit`}
+            aria-label="Voltar para treinos"
+            className={iconButtonClass()}
+            href="/workouts"
           >
-            Editar
+            <ChevronLeft strokeWidth={1.75} />
           </Link>
+          <div className="flex items-start gap-2">
+            <Link
+              className={buttonClass({ variant: "secondary" })}
+              href={`/workouts/${template.id}/edit`}
+            >
+              <Pencil strokeWidth={1.75} />
+              Editar
+            </Link>
+            <TemplateDetailActions
+              templateId={template.id}
+              templateName={template.name}
+            />
+          </div>
         </header>
 
-        <section className="mt-5 grid grid-cols-3 gap-2">
-          {[
-            [String(template.exerciseCount), "Exercicios"],
-            [String(template.estimatedDurationMinutes), "Min est."],
-            [
-              summaryValue(
-                template.lastVolumeKg !== undefined
-                  ? formatCompactVolumeKg(template.lastVolumeKg)
-                  : undefined,
-              ),
-              "Ult. vol.",
-            ],
-          ].map(([value, label]) => (
-            <SurfaceCard className="px-3 py-4 text-center" key={label}>
-              <p className="text-[26px] font-black leading-none tracking-[-0.05em]">
-                {value}
-              </p>
-              <p className="mt-2 text-[11px] font-black uppercase text-[#aeb6c7]">
-                {label}
-              </p>
-            </SurfaceCard>
-          ))}
-        </section>
-
-        {lastSession ? (
-          <SurfaceCard className="mt-5 border-l-[3px] border-l-[#2f7bff] bg-[#08090c] px-4 py-4">
-            <MiniLabel className="text-[#2f7bff]">Ultima execucao</MiniLabel>
-            <div className="mt-2 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[20px] font-black">{lastSession.dateLabel}</p>
-                <p className="mt-1 text-sm text-[#aeb6c7]">
-                  {lastSession.validSetCount} series validas • {lastSession.prCount}{" "}
-                  PRs
-                </p>
-              </div>
-              <p className="font-mono text-[15px] font-black">
-                {formatCompactVolumeKg(lastSession.volumeKg)}
-              </p>
+        <section className="relative isolate mt-5 flex min-h-[400px] flex-col justify-end overflow-hidden rounded-hero bg-plate p-6 pt-44 text-plate-ink sm:p-8">
+          <Plate
+            className="absolute! -top-28 -right-28 -z-10 w-[300px] sm:-top-28 sm:-right-10 sm:w-[420px]"
+            engraving={plateEngraving(template.name)}
+            roll
+          />
+          <h1 className="type-display max-w-[12ch] break-words">
+            {template.name}
+          </h1>
+          <p className="mt-2 max-w-[36ch] text-[17px] font-medium opacity-80">
+            {template.focus}
+          </p>
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+            <div className="flex gap-7">
+              <Figure label="séries planejadas" value={plannedSets} />
+              <Figure
+                label="estimados"
+                unit="min"
+                value={template.estimatedDurationMinutes}
+              />
             </div>
-            <Link
-              className="mt-4 inline-flex items-center gap-2 text-sm font-black text-[#2f7bff]"
-              href={`/history/${lastSession.sessionId}`}
+            <StartWorkoutButton
+              className={buttonClass({
+                className: "w-full",
+                size: "lg",
+                variant: "onPlate",
+              })}
+              containerClassName="w-full sm:w-auto"
+              templateId={template.id}
             >
-              Ver sessao
-              <AppIcon className="h-4 w-4" name="arrowRight" />
-            </Link>
-          </SurfaceCard>
-        ) : null}
-
-        <TemplateDetailActions templateId={template.id} />
-
-        <section className="mt-6">
-          <h2 className="text-[20px] font-black leading-6 tracking-[-0.04em]">
-            Exercicios planejados
-          </h2>
-
-          <div className="mt-4 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
-            {template.exercises.map((exercise, index) => (
-              <SurfaceCard className="px-3 py-3" key={exercise.id}>
-                <div className="flex items-start gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded bg-[#24262d] text-sm font-black text-[#aeb6c7]">
-                    {index + 1}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-[16px] font-black">
-                      {exercise.exerciseName}
-                    </h3>
-                    <p className="mt-1 text-[12px] text-[#aeb6c7]">
-                      {exercise.plannedSets} series •{" "}
-                      {exercise.targetRepRange.min}-{exercise.targetRepRange.max} reps
-                      • {exercise.restSeconds}s descanso
-                    </p>
-                    {exercise.note ? (
-                      <span className="mt-2 inline-flex rounded bg-[#272930] px-2 py-1 text-[10px] font-black uppercase text-[#b8bfce]">
-                        {exercise.note}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-              </SurfaceCard>
-            ))}
+              <Play className="fill-current" strokeWidth={0} />
+              Iniciar treino
+            </StartWorkoutButton>
           </div>
         </section>
-      </div>
 
-      <div className="desktop-action-bar fixed bottom-[74px] left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 bg-[#07080b] px-4 pb-2 pt-3 shadow-[0_-24px_42px_rgba(47,123,255,0.14)] lg:sticky lg:bottom-0 lg:left-auto lg:mx-auto lg:max-w-[1180px] lg:translate-x-0 lg:bg-[#07080b] lg:px-10 lg:pb-5 lg:pt-4">
-        <StartWorkoutButton
-          className="flex h-[53px] w-full items-center justify-center gap-3 rounded bg-[#3268df] text-[15px] font-black uppercase text-[#071018] disabled:opacity-60"
-          templateId={template.id}
-        >
-          <AppIcon className="h-5 w-5" name="play" />
-          Iniciar {template.name}
-        </StartWorkoutButton>
+        <div className="mt-8 grid grid-cols-1 items-start gap-x-3 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section>
+            <SectionHeading
+              action={
+                <span className="text-sm font-semibold text-chalk-3">
+                  {template.exerciseCount}
+                </span>
+              }
+            >
+              Exercícios
+            </SectionHeading>
+            <Card className="mt-3 px-4 sm:px-5">
+              <ol className="divide-y divide-line">
+                {template.exercises.map((exercise) => (
+                  <li key={exercise.id}>
+                    <Link
+                      className="group flex items-center gap-4 py-4"
+                      href={`/progress/${exercise.exerciseId}`}
+                    >
+                      <MuscleThumb muscleGroup={exercise.muscleGroup} />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="leading-snug font-bold group-hover:underline">
+                          {exercise.exerciseName}
+                        </h3>
+                        <p className="mt-0.5 text-[13px] text-chalk-3">
+                          {formatRest(exercise.restSeconds)} de descanso
+                        </p>
+                        {exercise.note ? (
+                          <p className="mt-1.5 text-sm leading-snug text-chalk-2">
+                            {exercise.note}
+                          </p>
+                        ) : null}
+                      </div>
+                      <p className="type-figure shrink-0 text-right text-xl whitespace-nowrap">
+                        {exercise.plannedSets}
+                        <span className="px-0.5 text-chalk-3">×</span>
+                        {exercise.targetRepRange.min ===
+                        exercise.targetRepRange.max
+                          ? exercise.targetRepRange.min
+                          : `${exercise.targetRepRange.min}–${exercise.targetRepRange.max}`}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          </section>
+
+          <div className="grid gap-3">
+            <Card className="p-6">
+              <h2 className="type-heading">O que trabalha</h2>
+              <BodyMap
+                className="mt-4 h-[270px]"
+                intensityByGroup={toIntensity(
+                  template.exercises.map((exercise) => ({
+                    muscleGroup: exercise.muscleGroup,
+                    value: exercise.plannedSets,
+                  })),
+                )}
+                label={`Músculos trabalhados em ${template.name}`}
+              />
+            </Card>
+
+            {lastSession ? (
+              <Card className="p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="type-heading">Última vez</h2>
+                  {lastSession.prCount > 0 ? (
+                    <PrBadge>{lastSession.prCount}</PrBadge>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-sm text-chalk-3">
+                  {lastSession.dateLabel}
+                </p>
+                <div className="mt-5 flex gap-8">
+                  <Figure
+                    label="séries válidas"
+                    value={lastSession.validSetCount}
+                  />
+                  <Figure
+                    label="de volume"
+                    value={formatCompactVolumeKg(lastSession.volumeKg)}
+                  />
+                </div>
+                <Link
+                  className={`${textLinkClass} mt-4`}
+                  href={`/history/${lastSession.sessionId}`}
+                >
+                  Ver sessão
+                  <ArrowRight />
+                </Link>
+              </Card>
+            ) : null}
+          </div>
+        </div>
       </div>
-    </MobileShell>
+    </AppShell>
   );
 }
