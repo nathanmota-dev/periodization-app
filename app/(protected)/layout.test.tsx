@@ -15,12 +15,15 @@ vi.mock("next/navigation", () => navigationMock);
 
 vi.mock("@/lib/auth/session", () => sessionMock);
 
+import { AvatarUserProvider } from "@/app/components/user-avatar";
+
 import ProtectedLayout from "./layout";
 
 const user = {
   id: "user_1",
   name: "Ana Silva",
   initials: "AS",
+  image: "https://example.com/ana.png",
   email: "ana@example.com",
   role: "user",
   preferences: {
@@ -40,7 +43,13 @@ describe("ProtectedLayout", () => {
 
     sessionMock.getCurrentUser.mockResolvedValue(user);
 
-    await expect(ProtectedLayout({ children })).resolves.toBe(children);
+    const result = await ProtectedLayout({ children });
+
+    expect(result.type).toBe(AvatarUserProvider);
+    expect(result.props).toEqual({
+      children,
+      user: { image: "https://example.com/ana.png", initials: "AS" },
+    });
     expect(navigationMock.redirect).not.toHaveBeenCalled();
   });
 

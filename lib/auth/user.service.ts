@@ -48,6 +48,7 @@ export function toUserDto(user: UserRow): UserDto {
     id: user.id,
     name,
     initials: initialsFromUser(name, user.email),
+    image: user.image,
     email: user.email,
     role: user.role,
     preferences: {

@@ -113,6 +113,7 @@ function mockAuthenticatedUser() {
     role: "user",
     name: "Nathan",
     initials: "N",
+    image: null,
     email: "nathan@example.com",
     preferences: {
       loadUnit: "kg",

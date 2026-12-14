@@ -140,8 +140,10 @@ Margem lateral: 20 px no celular, 40 px no desktop. Entre seções: 32 a 40 px. 
 
 - **Celular (até 1023 px):** uma coluna. Navegação inferior flutuante com cinco itens; o central
   inicia ou retoma o treino. Perfil e estatísticas ficam no topo do início.
-- **Desktop (1024 px ou mais):** barra lateral de 248 px direto sobre o fundo, sem painel. Conteúdo
-  até 1160 px, em duas colunas assimétricas quando há um bloco principal e um de apoio.
+- **Desktop (1024 px ou mais):** barra lateral de 248 px em um card `surface`, solto a 12 px das
+  bordas da janela. Itens em `surface-2`; o atual tem só a borda `chalk` de 2 px, como o dia de hoje
+  na semana. Conteúdo até 1160 px, em duas colunas assimétricas quando há um bloco principal e um de
+  apoio.
 - **Treino em execução:** sem navegação inferior no celular. Topo com minimizar, cronômetro e menu;
   rodapé fixo com a ação principal.
 

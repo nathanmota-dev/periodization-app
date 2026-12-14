@@ -12,6 +12,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { buttonClass, cn } from "./ui";
+import { UserAvatar } from "./user-avatar";
 
 export type NavKey =
   | "dashboard"
@@ -87,7 +88,16 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-function SideLink({ active, item }: { active: boolean; item: NavItem }) {
+function SideLink({
+  active,
+  item,
+  media,
+}: {
+  active: boolean;
+  item: NavItem;
+  /** Replaces the icon. */
+  media?: ReactNode;
+}) {
   const Icon = item.icon;
 
   return (
@@ -96,12 +106,12 @@ function SideLink({ active, item }: { active: boolean; item: NavItem }) {
       className={cn(
         "flex h-12 items-center gap-3.5 rounded-full px-4 font-semibold transition-colors",
         active
-          ? "bg-surface-2 text-chalk"
-          : "text-chalk-3 hover:bg-surface hover:text-chalk",
+          ? "text-chalk ring-2 ring-chalk ring-inset"
+          : "bg-surface-2 text-chalk-3 hover:bg-surface-3 hover:text-chalk",
       )}
       href={item.href}
     >
-      <Icon className="size-5" strokeWidth={1.75} />
+      {media ?? <Icon className="size-5" strokeWidth={1.75} />}
       {item.label}
     </Link>
   );
@@ -109,7 +119,7 @@ function SideLink({ active, item }: { active: boolean; item: NavItem }) {
 
 function Sidebar({ active }: { active: NavKey }) {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col px-4 py-7 lg:flex">
+    <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] w-[248px] shrink-0 flex-col overflow-y-auto rounded-card bg-surface px-4 pt-6 pb-4 lg:flex">
       <Link
         className="flex items-center gap-3 rounded-full px-4"
         href="/dashboard"
@@ -120,22 +130,26 @@ function Sidebar({ active }: { active: NavKey }) {
         </span>
       </Link>
 
-      <nav aria-label="Principal" className="mt-9 grid gap-1">
+      <nav aria-label="Principal" className="mt-8 grid gap-2">
         {[home, workouts, exercises, history, stats].map((item) => (
           <SideLink active={active === item.key} item={item} key={item.key} />
         ))}
       </nav>
 
       <Link
-        className={buttonClass({ className: "mx-1 mt-7" })}
+        className={buttonClass({ className: "mt-6" })}
         href="/training"
       >
         <Play className="fill-current" strokeWidth={0} />
         Treinar agora
       </Link>
 
-      <nav aria-label="Conta" className="mt-auto">
-        <SideLink active={active === "profile"} item={profile} />
+      <nav aria-label="Conta" className="mt-auto pt-6">
+        <SideLink
+          active={active === "profile"}
+          item={profile}
+          media={<UserAvatar className="-mx-1 size-7 text-[11px]" />}
+        />
       </nav>
     </aside>
   );

@@ -9,6 +9,8 @@ const { profileServiceMock } = vi.hoisted(() => ({
 
 vi.mock("@/lib/profile/profile.service", () => profileServiceMock);
 
+import { UserAvatar } from "@/app/components/user-avatar";
+
 import { AdminExercisesPanel } from "./admin-exercises-panel";
 import Profile from "./page";
 
@@ -66,6 +68,7 @@ function makeProfile(
       id: "user_1",
       name: "Ana Silva",
       initials: "AS",
+      image: null,
       email: "ana@example.com",
       role: "admin",
       preferences: {
@@ -96,9 +99,9 @@ describe("Profile page", () => {
 
     expect(profileServiceMock.getProfile).toHaveBeenCalledTimes(1);
     expect(hasElementType(result, AdminExercisesPanel)).toBe(true);
+    expect(hasElementType(result, UserAvatar)).toBe(true);
     expect(text).toEqual(
       expect.arrayContaining([
-        "AS",
         "Ana Silva",
         "ana@example.com",
         "kg",

@@ -22,6 +22,7 @@ type UserDto = {
   id: string;
   name: string;
   initials: string;
+  image: string | null;
   email: string;
   role: Role;
   preferences: UserPreferencesDto;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AppShell } from "@/app/components/app-shell";
 import { LogoutButton } from "@/app/components/logout-button";
 import { Card, Figure, PageHeader } from "@/app/components/ui";
+import { UserAvatar } from "@/app/components/user-avatar";
 import { getProfile } from "@/lib/profile/profile.service";
 
 import { AdminExercisesPanel } from "./admin-exercises-panel";
@@ -23,12 +24,7 @@ export default async function Profile() {
       <div className="mt-7 grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(320px,1fr)]">
         <Card className="p-6">
           <div className="flex items-center gap-5">
-            <span
-              aria-hidden="true"
-              className="plate-chip size-20 text-2xl"
-            >
-              {user.initials}
-            </span>
+            <UserAvatar className="size-20 text-2xl" />
             <div className="min-w-0">
               <h2 className="type-heading break-words">{user.name}</h2>
               <p className="mt-1 truncate text-chalk-3">{user.email}</p>

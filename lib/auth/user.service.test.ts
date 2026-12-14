@@ -85,12 +85,15 @@ describe("user.service", () => {
   });
 
   it("maps a database user to the API dto with initials and preferences", () => {
-    const dto = toUserDto(makeUser({ name: "Ana Silva" }));
+    const dto = toUserDto(
+      makeUser({ name: "Ana Silva", image: "https://example.com/ana.png" }),
+    );
 
     expect(dto).toEqual({
       id: "user_1",
       name: "Ana Silva",
       initials: "AS",
+      image: "https://example.com/ana.png",
       email: "nathan@example.com",
       role: "user",
       preferences: defaultPreferences,
@@ -107,6 +110,7 @@ describe("user.service", () => {
 
     expect(dto.name).toBe("lifter");
     expect(dto.initials).toBe("L");
+    expect(dto.image).toBeNull();
   });
 
   it("returns the selected user by id or null when not found", async () => {

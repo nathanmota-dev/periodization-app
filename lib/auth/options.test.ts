@@ -127,6 +127,7 @@ describe("auth options", () => {
       id: "user_1",
       name: "Nathan Mota",
       initials: "NM",
+      image: "https://example.com/avatar.png",
       email: "nathan@example.com",
       role: "admin",
       preferences: {

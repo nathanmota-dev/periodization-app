@@ -16,6 +16,7 @@ export const userDtoSchema = z.object({
   id: z.string(),
   name: z.string(),
   initials: z.string(),
+  image: z.string().nullable(),
   email: z.email(),
   role: roleSchema,
   preferences: userPreferencesSchema,

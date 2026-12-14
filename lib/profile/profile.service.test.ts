@@ -30,6 +30,7 @@ const user: UserDto = {
   id: "user_1",
   name: "Nathan",
   initials: "N",
+  image: null,
   email: "nathan@example.com",
   role: "user",
   preferences: {
