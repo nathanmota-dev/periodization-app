@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { headersMock, navigationMock } = vi.hoisted(() => ({
-  headersMock: {
-    headers: vi.fn(),
-  },
+const { navigationMock, templatesServiceMock } = vi.hoisted(() => ({
   navigationMock: {
     redirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`);
@@ -17,52 +14,25 @@ const { headersMock, navigationMock } = vi.hoisted(() => ({
       refresh: vi.fn(),
     })),
   },
+  templatesServiceMock: {
+    getWorkoutTemplate: vi.fn(),
+  },
 }));
 
-vi.mock("next/headers", () => headersMock);
 vi.mock("next/navigation", () => navigationMock);
+vi.mock("@/lib/workouts/workout-templates.service", () => templatesServiceMock);
+
+import { ApiError } from "@/lib/api/errors";
 
 import WorkoutTemplateDetailPage from "./page";
-
-function mockRequestHeaders() {
-  headersMock.headers.mockResolvedValue({
-    get: (key: string) => {
-      const values: Record<string, string> = {
-        cookie: "next-auth.session-token=session_1",
-        host: "localhost",
-        "x-forwarded-proto": "http",
-      };
-
-      return values[key] ?? null;
-    },
-  });
-}
-
-function mockFetchResponse(body: unknown, init?: ResponseInit) {
-  vi.mocked(fetch).mockResolvedValue(
-    new Response(JSON.stringify(body), {
-      headers: {
-        "content-type": "application/json",
-      },
-      status: 200,
-      ...init,
-    }),
-  );
-}
 
 describe("Workout template detail page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn());
-    mockRequestHeaders();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("renders the real template detail from the API", async () => {
-    mockFetchResponse({
+  it("renders the real template detail from the service", async () => {
+    templatesServiceMock.getWorkoutTemplate.mockResolvedValue({
       template: {
         id: "template_1",
         slug: "lower-a",
@@ -107,5 +77,15 @@ describe("Workout template detail page", () => {
     expect(html).toContain("Hack Squat");
     expect(html).toContain("/history/session_1");
     expect(html).toContain("/workouts/template_1/edit");
+  });
+
+  it("shows the not-found page when the template does not exist", async () => {
+    templatesServiceMock.getWorkoutTemplate.mockRejectedValue(
+      new ApiError({ code: "NOT_FOUND", message: "Not found.", status: 404 }),
+    );
+
+    await expect(
+      WorkoutTemplateDetailPage({ params: Promise.resolve({ templateId: "missing" }) }),
+    ).rejects.toThrow("notFound");
   });
 });

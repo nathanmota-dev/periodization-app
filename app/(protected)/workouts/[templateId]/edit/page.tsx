@@ -1,5 +1,5 @@
-import { fetchProtectedApi } from "@/app/internal-api";
-import { workoutTemplateDetailResponseSchema } from "@/lib/workouts/dtos";
+import { loadProtected } from "@/app/protected-data";
+import { getWorkoutTemplate } from "@/lib/workouts/workout-templates.service";
 
 import { WorkoutTemplateForm } from "../../template-form";
 
@@ -13,11 +13,9 @@ export default async function EditWorkoutTemplatePage({
   params,
 }: EditWorkoutTemplatePageProps) {
   const { templateId } = await params;
-  const data = await fetchProtectedApi(
-    `/api/workout-templates/${templateId}`,
-    workoutTemplateDetailResponseSchema,
-    { notFoundOn404: true },
-  );
+  const data = await loadProtected(getWorkoutTemplate(templateId), {
+    notFoundOn404: true,
+  });
 
   return (
     <WorkoutTemplateForm

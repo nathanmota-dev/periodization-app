@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { headersMock, navigationMock } = vi.hoisted(() => ({
-  headersMock: {
-    headers: vi.fn(),
-  },
+const { navigationMock, sessionsServiceMock } = vi.hoisted(() => ({
   navigationMock: {
     redirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`);
@@ -14,52 +11,23 @@ const { headersMock, navigationMock } = vi.hoisted(() => ({
       refresh: vi.fn(),
     })),
   },
+  sessionsServiceMock: {
+    listWorkoutSessions: vi.fn(),
+  },
 }));
 
-vi.mock("next/headers", () => headersMock);
 vi.mock("next/navigation", () => navigationMock);
+vi.mock("@/lib/workouts/workout-sessions.service", () => sessionsServiceMock);
 
 import History from "./page";
-
-function mockRequestHeaders() {
-  headersMock.headers.mockResolvedValue({
-    get: (key: string) => {
-      const values: Record<string, string> = {
-        cookie: "next-auth.session-token=session_1",
-        host: "localhost",
-        "x-forwarded-proto": "http",
-      };
-
-      return values[key] ?? null;
-    },
-  });
-}
-
-function mockFetchResponse(body: unknown, init?: ResponseInit) {
-  vi.mocked(fetch).mockResolvedValue(
-    new Response(JSON.stringify(body), {
-      headers: {
-        "content-type": "application/json",
-      },
-      status: 200,
-      ...init,
-    }),
-  );
-}
 
 describe("History page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn());
-    mockRequestHeaders();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   it("loads completed workout sessions using the requested period", async () => {
-    mockFetchResponse({
+    sessionsServiceMock.listWorkoutSessions.mockResolvedValue({
       summary: {
         workoutsInPeriod: 3,
         validSetsInPeriod: 48,
@@ -87,14 +55,8 @@ describe("History page", () => {
     expect(html).toContain("Histórico");
     expect(html).toContain("Lower A");
     expect(html).toContain("/history/session_1");
-    expect(fetch).toHaveBeenCalledWith(
-      "http://localhost/api/workout-sessions?period=30d",
-      {
-        cache: "no-store",
-        headers: expect.objectContaining({
-          cookie: "next-auth.session-token=session_1",
-        }),
-      },
-    );
+    expect(sessionsServiceMock.listWorkoutSessions).toHaveBeenCalledWith({
+      period: "30d",
+    });
   });
 });

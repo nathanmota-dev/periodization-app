@@ -147,6 +147,12 @@ Margem lateral: 20 px no celular, 40 px no desktop. Entre seções: 32 a 40 px. 
 - **Treino em execução:** sem navegação inferior no celular. Topo com minimizar, cronômetro e menu;
   rodapé fixo com a ação principal.
 
+### Carregamento
+
+Toda tela que busca dados tem um `loading.tsx` com a mesma forma da página. Ao mudar o layout de uma
+tela, mude o esqueleto junto. Um `loading.tsx` também cobre as rotas filhas; por isso, a página que
+tem rotas filhas fica em um route group (`(index)` ou `(detail)`) com o seu esqueleto.
+
 ## 9. Gráficos
 
 - Uma série por gráfico, na cor da família do contexto.
@@ -164,6 +170,7 @@ Margem lateral: 20 px no celular, 40 px no desktop. Entre seções: 32 a 40 px. 
 | Concluir série | A marcação cresce e a linha se tinge, 180 ms |
 | Descanso | O fundo da pílula esvazia com o tempo e some 6 s depois do fim |
 | Pressionar | `scale(.98)` |
+| Carregar uma tela | Os blocos `surface-2` pulsam no lugar do conteúdo; título fixo e navegação já são os reais |
 
 Com `prefers-reduced-motion`, nada disso roda.
 
@@ -176,6 +183,7 @@ Com `prefers-reduced-motion`, nada disso roda.
 | `components/plate.tsx` | `Plate`, `PlateChip`, `LoadedBar` |
 | `components/body-map.tsx` | `BodyMap`, `MuscleThumb` |
 | `components/charts.tsx` | `LineChart`, `BarChart`, `SessionBar` |
+| `components/skeleton.tsx` | `Skeleton`, `SkeletonScreen` e blocos prontos para os `loading.tsx` |
 | `components/dialog.tsx` | `Dialog`, `ConfirmDialog` (folha no celular, janela no desktop) |
 | `components/set-type.tsx` | Selo e seletor de tipo de série |
 | `training/rest-timer.tsx` | Contagem do descanso, fixa acima do botão de concluir série |

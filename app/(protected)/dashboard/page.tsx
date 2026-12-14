@@ -16,22 +16,26 @@ import {
   textLinkClass,
 } from "@/app/components/ui";
 import { dayKey, greeting, weekDays } from "@/app/dates";
-import { fetchProtectedApi } from "@/app/internal-api";
 import { plateEngraving, workoutPlate } from "@/app/plates";
+import { loadProtected } from "@/app/protected-data";
 import {
-  dashboardResponseSchema,
-  statsOverviewResponseSchema,
-  type DashboardWorkoutDto,
-  type DashboardWeekSummaryDto,
-  type RecentWorkoutDto,
-  type StatsOverviewResponseDto,
+  getDashboard,
+  getStatsOverview,
+} from "@/lib/dashboard/dashboard-statistics.service";
+import type {
+  DashboardWorkoutDto,
+  DashboardWeekSummaryDto,
+  RecentWorkoutDto,
+  StatsOverviewResponseDto,
 } from "@/lib/dashboard/dtos";
-import {
-  activeWorkoutSessionResponseSchema,
-  listWorkoutSessionsResponseSchema,
-  type ListWorkoutSessionsResponseDto,
-  type WorkoutSessionDto,
+import type {
+  ListWorkoutSessionsResponseDto,
+  WorkoutSessionDto,
 } from "@/lib/workouts/dtos";
+import {
+  getActiveWorkoutSession,
+  listWorkoutSessions,
+} from "@/lib/workouts/workout-sessions.service";
 
 import { StartWorkoutButton } from "../workouts/start-workout-button";
 
@@ -309,21 +313,14 @@ function RecentWorkout({ workout }: { workout: RecentWorkoutDto }) {
 }
 
 export default async function Dashboard() {
-  const [dashboard, active, week, stats] = await Promise.all([
-    fetchProtectedApi("/api/dashboard", dashboardResponseSchema),
-    fetchProtectedApi(
-      "/api/workout-sessions/active",
-      activeWorkoutSessionResponseSchema,
-    ),
-    fetchProtectedApi(
-      "/api/workout-sessions?period=7d",
-      listWorkoutSessionsResponseSchema,
-    ),
-    fetchProtectedApi(
-      "/api/stats/overview?period=week",
-      statsOverviewResponseSchema,
-    ),
-  ]);
+  const [dashboard, active, week, stats] = await loadProtected(
+    Promise.all([
+      getDashboard(),
+      getActiveWorkoutSession(),
+      listWorkoutSessions({ period: "7d" }),
+      getStatsOverview({ period: "week" }),
+    ]),
+  );
   const now = new Date();
 
   return (

@@ -1,7 +1,5 @@
 import { Heart, Search } from "lucide-react";
 import Link from "next/link";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
 import { AppShell } from "@/app/components/app-shell";
 import { MuscleThumb } from "@/app/components/body-map";
@@ -13,10 +11,8 @@ import {
   PageHeader,
 } from "@/app/components/ui";
 import { displayTerm } from "@/app/plates";
-import {
-  listExercisesResponseSchema,
-  type ListExercisesResponseDto,
-} from "@/lib/exercises/dtos";
+import { loadProtected } from "@/app/protected-data";
+import { listExercises } from "@/lib/exercises/exercises.service";
 
 import { ExerciseFavoriteButton } from "./exercise-favorite-button";
 
@@ -58,58 +54,6 @@ function exerciseHref(query: {
   return queryString ? `/exercise?${queryString}` : "/exercise";
 }
 
-async function exerciseApiUrl(query: {
-  q?: string;
-  muscleGroup?: string;
-  favorite?: boolean;
-}) {
-  const requestHeaders = await headers();
-  const host =
-    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-  const origin = host ? `${protocol}://${host}` : "http://localhost:3000";
-  const url = new URL("/api/exercises", origin);
-
-  if (query.q) {
-    url.searchParams.set("q", query.q);
-  }
-
-  if (query.muscleGroup) {
-    url.searchParams.set("muscleGroup", query.muscleGroup);
-  }
-
-  if (query.favorite) {
-    url.searchParams.set("favorite", "true");
-  }
-
-  return {
-    cookie: requestHeaders.get("cookie"),
-    url: url.toString(),
-  };
-}
-
-async function getExercisesFromApi(query: {
-  q?: string;
-  muscleGroup?: string;
-  favorite?: boolean;
-}): Promise<ListExercisesResponseDto> {
-  const { cookie, url } = await exerciseApiUrl(query);
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: cookie ? { cookie } : undefined,
-  });
-
-  if (response.status === 401) {
-    redirect("/");
-  }
-
-  if (!response.ok) {
-    throw new Error(`Failed to load exercises: ${response.status}`);
-  }
-
-  return listExercisesResponseSchema.parse(await response.json());
-}
-
 export default async function Exercise({
   searchParams,
 }: {
@@ -117,13 +61,12 @@ export default async function Exercise({
 }) {
   const resolvedSearchParams = await searchParams;
   const q = queryValue(resolvedSearchParams.q)?.trim() || undefined;
-  const muscleGroup = queryValue(resolvedSearchParams.muscleGroup) || undefined;
+  const muscleGroup =
+    queryValue(resolvedSearchParams.muscleGroup)?.trim() || undefined;
   const favorite = queryValue(resolvedSearchParams.favorite) === "true";
-  const data = await getExercisesFromApi({
-    q,
-    muscleGroup,
-    favorite: favorite || undefined,
-  });
+  const data = await loadProtected(
+    listExercises({ q, muscleGroup, favorite: favorite || undefined }),
+  );
   // The chosen group comes first, so it never hides in the scrolled part.
   const muscleGroups = [...data.filters.muscleGroups].sort(
     (left, right) =>

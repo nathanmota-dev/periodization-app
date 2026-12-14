@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/app/components/app-shell";
-import { fetchProtectedApi } from "@/app/internal-api";
-import { workoutSessionResponseSchema } from "@/lib/workouts/dtos";
+import { loadProtected } from "@/app/protected-data";
+import { getWorkoutSession } from "@/lib/workouts/workout-sessions.service";
 
 import { TrainingSummaryClient } from "./training-summary-client";
 
@@ -30,11 +30,9 @@ export default async function TrainingSummary({
     redirect("/history");
   }
 
-  const data = await fetchProtectedApi(
-    `/api/workout-sessions/${sessionId}`,
-    workoutSessionResponseSchema,
-    { notFoundOn404: true },
-  );
+  const data = await loadProtected(getWorkoutSession(sessionId), {
+    notFoundOn404: true,
+  });
 
   if (data.session.status === "in_progress") {
     redirect("/training");

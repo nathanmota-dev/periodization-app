@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { headersMock, navigationMock } = vi.hoisted(() => ({
-  headersMock: {
-    headers: vi.fn(),
-  },
+const { navigationMock, templatesServiceMock } = vi.hoisted(() => ({
   navigationMock: {
     redirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`);
@@ -14,11 +11,15 @@ const { headersMock, navigationMock } = vi.hoisted(() => ({
       refresh: vi.fn(),
     })),
   },
+  templatesServiceMock: {
+    listWorkoutTemplates: vi.fn(),
+  },
 }));
 
-vi.mock("next/headers", () => headersMock);
-
 vi.mock("next/navigation", () => navigationMock);
+vi.mock("@/lib/workouts/workout-templates.service", () => templatesServiceMock);
+
+import { unauthorizedError } from "@/lib/api/errors";
 
 import Workouts from "./page";
 
@@ -50,45 +51,15 @@ const workoutTemplatesPayload = {
   ],
 };
 
-function mockRequestHeaders() {
-  headersMock.headers.mockResolvedValue({
-    get: (key: string) => {
-      const values: Record<string, string> = {
-        cookie: "next-auth.session-token=session_1",
-        host: "localhost",
-        "x-forwarded-proto": "http",
-      };
-
-      return values[key] ?? null;
-    },
-  });
-}
-
-function mockFetchResponse(body: unknown, init?: ResponseInit) {
-  vi.mocked(fetch).mockResolvedValue(
-    new Response(JSON.stringify(body), {
-      headers: {
-        "content-type": "application/json",
-      },
-      status: 200,
-      ...init,
-    }),
-  );
-}
-
 describe("Workouts page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn());
-    mockRequestHeaders();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("loads workout templates from the API", async () => {
-    mockFetchResponse(workoutTemplatesPayload);
+  it("loads workout templates from the service", async () => {
+    templatesServiceMock.listWorkoutTemplates.mockResolvedValue(
+      workoutTemplatesPayload,
+    );
 
     const result = await Workouts();
     const html = renderToStaticMarkup(result);
@@ -98,20 +69,11 @@ describe("Workouts page", () => {
     expect(html).toContain("18 séries");
     expect(html).toContain("Sem histórico");
     expect(html).toContain("/workouts/template_1");
-    expect(fetch).toHaveBeenCalledWith(
-      "http://localhost/api/workout-templates",
-      {
-        cache: "no-store",
-        headers: {
-          cookie: "next-auth.session-token=session_1",
-        },
-      },
-    );
     expect(navigationMock.redirect).not.toHaveBeenCalled();
   });
 
   it("renders an empty state when there are no templates", async () => {
-    mockFetchResponse({
+    templatesServiceMock.listWorkoutTemplates.mockResolvedValue({
       activeSession: null,
       templates: [],
     });
@@ -123,15 +85,9 @@ describe("Workouts page", () => {
     expect(html).not.toContain("Em progresso");
   });
 
-  it("redirects when the workout templates API returns unauthorized", async () => {
-    mockFetchResponse(
-      {
-        error: {
-          code: "AUTH_REQUIRED",
-          message: "Authentication required.",
-        },
-      },
-      { status: 401 },
+  it("redirects when the user is not authenticated", async () => {
+    templatesServiceMock.listWorkoutTemplates.mockRejectedValue(
+      unauthorizedError(),
     );
 
     await expect(Workouts()).rejects.toThrow("redirect:/");

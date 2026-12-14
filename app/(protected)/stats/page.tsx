@@ -14,13 +14,11 @@ import {
   Segmented,
   textLinkClass,
 } from "@/app/components/ui";
-import { fetchProtectedApi } from "@/app/internal-api";
 import { displayTerm, musclePlate } from "@/app/plates";
+import { loadProtected } from "@/app/protected-data";
 import { formatPrType, formatPrValue } from "@/app/workout-ui";
-import {
-  statsOverviewResponseSchema,
-  type StatsPeriod,
-} from "@/lib/dashboard/dtos";
+import { getStatsOverview } from "@/lib/dashboard/dashboard-statistics.service";
+import type { StatsPeriod } from "@/lib/dashboard/dtos";
 
 type StatsPageSearchParams = Promise<{ period?: string | string[] }>;
 
@@ -59,9 +57,8 @@ export default async function Stats({
   const requested = Array.isArray(rawPeriod) ? rawPeriod[0] : rawPeriod;
   const period =
     periods.find(({ value }) => value === requested) ?? periods[0]!;
-  const stats = await fetchProtectedApi(
-    `/api/stats/overview?period=${period.value}`,
-    statsOverviewResponseSchema,
+  const stats = await loadProtected(
+    getStatsOverview({ period: period.value }),
   );
   const { changePercent, total } = stats.validSets;
   const groups = stats.muscleGroupDistribution;

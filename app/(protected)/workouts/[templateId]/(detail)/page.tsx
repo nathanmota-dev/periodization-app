@@ -17,13 +17,13 @@ import {
   SectionHeading,
   textLinkClass,
 } from "@/app/components/ui";
-import { fetchProtectedApi } from "@/app/internal-api";
 import { plateEngraving, workoutPlate } from "@/app/plates";
+import { loadProtected } from "@/app/protected-data";
 import { formatCompactVolumeKg } from "@/app/workout-ui";
-import { workoutTemplateDetailResponseSchema } from "@/lib/workouts/dtos";
+import { getWorkoutTemplate } from "@/lib/workouts/workout-templates.service";
 
-import { StartWorkoutButton } from "../start-workout-button";
-import { TemplateDetailActions } from "../template-detail-actions";
+import { StartWorkoutButton } from "../../start-workout-button";
+import { TemplateDetailActions } from "../../template-detail-actions";
 
 type WorkoutTemplateDetailPageProps = {
   params: Promise<{
@@ -46,11 +46,9 @@ export default async function WorkoutTemplateDetailPage({
   params,
 }: WorkoutTemplateDetailPageProps) {
   const { templateId } = await params;
-  const data = await fetchProtectedApi(
-    `/api/workout-templates/${templateId}`,
-    workoutTemplateDetailResponseSchema,
-    { notFoundOn404: true },
-  );
+  const data = await loadProtected(getWorkoutTemplate(templateId), {
+    notFoundOn404: true,
+  });
   const { template, lastSession } = data;
   const plannedSets = template.exercises.reduce(
     (total, exercise) => total + exercise.plannedSets,

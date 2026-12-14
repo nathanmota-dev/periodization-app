@@ -16,8 +16,8 @@ import {
   iconButtonClass,
   PrBadge,
 } from "@/app/components/ui";
-import { fetchProtectedApi } from "@/app/internal-api";
 import { plateEngraving, workoutPlate } from "@/app/plates";
+import { loadProtected } from "@/app/protected-data";
 import {
   countValidSets,
   formatCompactVolumeKg,
@@ -25,10 +25,8 @@ import {
   setTypeUi,
   validVolumeKg,
 } from "@/app/workout-ui";
-import {
-  workoutSessionResponseSchema,
-  type SessionExerciseDto,
-} from "@/lib/workouts/dtos";
+import type { SessionExerciseDto } from "@/lib/workouts/dtos";
+import { getWorkoutSession } from "@/lib/workouts/workout-sessions.service";
 
 type SessionDetailPageProps = {
   params: Promise<{
@@ -126,11 +124,9 @@ export default async function SessionDetailPage({
   params,
 }: SessionDetailPageProps) {
   const { sessionId } = await params;
-  const data = await fetchProtectedApi(
-    `/api/workout-sessions/${sessionId}`,
-    workoutSessionResponseSchema,
-    { notFoundOn404: true },
-  );
+  const data = await loadProtected(getWorkoutSession(sessionId), {
+    notFoundOn404: true,
+  });
   const { session } = data;
 
   return (

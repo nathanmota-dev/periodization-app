@@ -1,16 +1,13 @@
 import { ArrowRight, Play, Plus } from "lucide-react";
 import Link from "next/link";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
 import { AppShell } from "@/app/components/app-shell";
 import { Plate } from "@/app/components/plate";
 import { buttonClass, EmptyState, PageHeader } from "@/app/components/ui";
 import { plateEngraving, workoutPlate } from "@/app/plates";
-import {
-  listWorkoutTemplatesResponseSchema,
-  type ListWorkoutTemplatesResponseDto,
-} from "@/lib/workouts/dtos";
+import { loadProtected } from "@/app/protected-data";
+import type { ListWorkoutTemplatesResponseDto } from "@/lib/workouts/dtos";
+import { listWorkoutTemplates } from "@/lib/workouts/workout-templates.service";
 
 type WorkoutTemplateListItem =
   ListWorkoutTemplatesResponseDto["templates"][number];
@@ -31,37 +28,6 @@ function lastPerformedText(template: WorkoutTemplateListItem) {
   }
 
   return days === 1 ? "Feito ontem" : `Feito há ${days} dias`;
-}
-
-async function workoutTemplatesApiUrl() {
-  const requestHeaders = await headers();
-  const host =
-    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-  const origin = host ? `${protocol}://${host}` : "http://localhost:3000";
-
-  return {
-    cookie: requestHeaders.get("cookie"),
-    url: new URL("/api/workout-templates", origin).toString(),
-  };
-}
-
-async function getWorkoutTemplatesFromApi(): Promise<ListWorkoutTemplatesResponseDto> {
-  const { cookie, url } = await workoutTemplatesApiUrl();
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: cookie ? { cookie } : undefined,
-  });
-
-  if (response.status === 401) {
-    redirect("/");
-  }
-
-  if (!response.ok) {
-    throw new Error(`Failed to load workout templates: ${response.status}`);
-  }
-
-  return listWorkoutTemplatesResponseSchema.parse(await response.json());
 }
 
 function ActiveSession({
@@ -136,7 +102,9 @@ function TemplateCard({ template }: { template: WorkoutTemplateListItem }) {
 }
 
 export default async function Workouts() {
-  const { activeSession, templates } = await getWorkoutTemplatesFromApi();
+  const { activeSession, templates } = await loadProtected(
+    listWorkoutTemplates(),
+  );
 
   return (
     <AppShell active="workouts">

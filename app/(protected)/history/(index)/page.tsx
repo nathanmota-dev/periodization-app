@@ -14,12 +14,10 @@ import {
   Segmented,
 } from "@/app/components/ui";
 import { monthLabel } from "@/app/dates";
-import { fetchProtectedApi } from "@/app/internal-api";
 import { workoutPlate } from "@/app/plates";
-import {
-  listWorkoutSessionsResponseSchema,
-  type ListWorkoutSessionsResponseDto,
-} from "@/lib/workouts/dtos";
+import { loadProtected } from "@/app/protected-data";
+import type { ListWorkoutSessionsResponseDto } from "@/lib/workouts/dtos";
+import { listWorkoutSessions } from "@/lib/workouts/workout-sessions.service";
 
 type HistoryPageSearchParams = Promise<{
   period?: string | string[];
@@ -101,9 +99,8 @@ export default async function History({
   const period = queryValue(resolvedSearchParams.period);
   const normalizedPeriod: Period =
     period === "30d" || period === "month" || period === "all" ? period : "7d";
-  const data = await fetchProtectedApi(
-    `/api/workout-sessions?period=${normalizedPeriod}`,
-    listWorkoutSessionsResponseSchema,
+  const data = await loadProtected(
+    listWorkoutSessions({ period: normalizedPeriod }),
   );
 
   return (

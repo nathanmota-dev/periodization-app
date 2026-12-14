@@ -1,7 +1,5 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
 
 import { AppShell } from "@/app/components/app-shell";
 import { MuscleThumb } from "@/app/components/body-map";
@@ -15,15 +13,14 @@ import {
   Segmented,
 } from "@/app/components/ui";
 import { displayTerm, musclePlate } from "@/app/plates";
+import { loadProtected } from "@/app/protected-data";
 import {
   formatCompactVolumeKg,
   formatLoadKg,
   setTypeUi,
 } from "@/app/workout-ui";
-import {
-  exerciseProgressResponseSchema,
-  type ExerciseProgressHistoryItemDto,
-} from "@/lib/exercises/dtos";
+import type { ExerciseProgressHistoryItemDto } from "@/lib/exercises/dtos";
+import { getExerciseProgress } from "@/lib/exercises/exercises.service";
 
 type ProgressPageParams = Promise<{
   exerciseId: string;
@@ -80,47 +77,6 @@ function HistoryItem({ item }: { item: ExerciseProgressHistoryItemDto }) {
   );
 }
 
-async function progressApiUrl(exerciseId: string, metric: "load" | "volume") {
-  const requestHeaders = await headers();
-  const host =
-    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-  const origin = host ? `${protocol}://${host}` : "http://localhost:3000";
-  const url = new URL(`/api/exercises/${exerciseId}/progress`, origin);
-
-  url.searchParams.set("metric", metric);
-
-  return {
-    cookie: requestHeaders.get("cookie"),
-    url: url.toString(),
-  };
-}
-
-async function getExerciseProgressFromApi(
-  exerciseId: string,
-  metric: "load" | "volume",
-) {
-  const { cookie, url } = await progressApiUrl(exerciseId, metric);
-  const response = await fetch(url, {
-    cache: "no-store",
-    headers: cookie ? { cookie } : undefined,
-  });
-
-  if (response.status === 401) {
-    redirect("/");
-  }
-
-  if (response.status === 404) {
-    notFound();
-  }
-
-  if (!response.ok) {
-    throw new Error(`Failed to load exercise progress: ${response.status}`);
-  }
-
-  return exerciseProgressResponseSchema.parse(await response.json());
-}
-
 export default async function ExerciseProgressPage({
   params,
   searchParams,
@@ -132,7 +88,10 @@ export default async function ExerciseProgressPage({
   const resolvedSearchParams = await searchParams;
   const metric =
     queryValue(resolvedSearchParams.metric) === "volume" ? "volume" : "load";
-  const progress = await getExerciseProgressFromApi(exerciseId, metric);
+  const progress = await loadProtected(
+    getExerciseProgress(exerciseId, { metric }),
+    { notFoundOn404: true },
+  );
 
   const { chart, exercise, history, metrics } = progress;
   const chartData = chart.slice(-12).map((point) => ({

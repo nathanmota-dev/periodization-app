@@ -5,12 +5,13 @@ import { AppShell } from "@/app/components/app-shell";
 import { LogoutButton } from "@/app/components/logout-button";
 import { Card, Figure, PageHeader } from "@/app/components/ui";
 import { UserAvatar } from "@/app/components/user-avatar";
+import { loadProtected } from "@/app/protected-data";
 import { getProfile } from "@/lib/profile/profile.service";
 
 import { AdminExercisesPanel } from "./admin-exercises-panel";
 
 export default async function Profile() {
-  const profile = await getProfile();
+  const profile = await loadProtected(getProfile());
   const { user, totals } = profile;
   const settings = [
     ["Unidade de carga", user.preferences.loadUnit],

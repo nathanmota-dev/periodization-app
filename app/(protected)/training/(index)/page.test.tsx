@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { headersMock, navigationMock } = vi.hoisted(() => ({
-  headersMock: {
-    headers: vi.fn(),
-  },
+const { navigationMock, sessionsServiceMock, templatesServiceMock } = vi.hoisted(() => ({
   navigationMock: {
     redirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`);
@@ -14,67 +11,32 @@ const { headersMock, navigationMock } = vi.hoisted(() => ({
       refresh: vi.fn(),
     })),
   },
+  sessionsServiceMock: {
+    getActiveWorkoutSession: vi.fn(),
+  },
+  templatesServiceMock: {
+    listWorkoutTemplates: vi.fn(),
+  },
 }));
 
-vi.mock("next/headers", () => headersMock);
 vi.mock("next/navigation", () => navigationMock);
+vi.mock("@/lib/workouts/workout-sessions.service", () => sessionsServiceMock);
+vi.mock("@/lib/workouts/workout-templates.service", () => templatesServiceMock);
 
 import Training from "./page";
-
-function mockRequestHeaders() {
-  headersMock.headers.mockResolvedValue({
-    get: (key: string) => {
-      const values: Record<string, string> = {
-        cookie: "next-auth.session-token=session_1",
-        host: "localhost",
-        "x-forwarded-proto": "http",
-      };
-
-      return values[key] ?? null;
-    },
-  });
-}
-
-function mockFetchResponse(body: unknown, init?: ResponseInit) {
-  vi.mocked(fetch).mockResolvedValue(
-    new Response(JSON.stringify(body), {
-      headers: {
-        "content-type": "application/json",
-      },
-      status: 200,
-      ...init,
-    }),
-  );
-}
-
-function mockApi(bodyByPath: Record<string, unknown>) {
-  vi.mocked(fetch).mockImplementation(async (input) => {
-    const { pathname, search } = new URL(String(input));
-    const body = bodyByPath[`${pathname}${search}`];
-
-    if (body === undefined) {
-      throw new Error(`Unexpected request: ${pathname}${search}`);
-    }
-
-    return Response.json(body);
-  });
-}
 
 describe("Training page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn());
-    mockRequestHeaders();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
   });
 
   it("offers to create a workout when there is nothing to start", async () => {
-    mockApi({
-      "/api/workout-sessions/active": { session: null },
-      "/api/workout-templates": { activeSession: null, templates: [] },
+    sessionsServiceMock.getActiveWorkoutSession.mockResolvedValue({
+      session: null,
+    });
+    templatesServiceMock.listWorkoutTemplates.mockResolvedValue({
+      activeSession: null,
+      templates: [],
     });
 
     const result = await Training();
@@ -92,25 +54,25 @@ describe("Training page", () => {
       estimatedDurationMinutes: 60,
     };
 
-    mockApi({
-      "/api/workout-sessions/active": { session: null },
-      "/api/workout-templates": {
-        activeSession: null,
-        templates: [
-          {
-            ...template,
-            id: "recent",
-            name: "Push",
-            lastPerformedAt: "2026-06-15T17:00:00.000Z",
-          },
-          {
-            ...template,
-            id: "older",
-            name: "Pull",
-            lastPerformedAt: "2026-06-10T17:00:00.000Z",
-          },
-        ],
-      },
+    sessionsServiceMock.getActiveWorkoutSession.mockResolvedValue({
+      session: null,
+    });
+    templatesServiceMock.listWorkoutTemplates.mockResolvedValue({
+      activeSession: null,
+      templates: [
+        {
+          ...template,
+          id: "recent",
+          name: "Push",
+          lastPerformedAt: "2026-06-15T17:00:00.000Z",
+        },
+        {
+          ...template,
+          id: "older",
+          name: "Pull",
+          lastPerformedAt: "2026-06-10T17:00:00.000Z",
+        },
+      ],
     });
 
     const html = renderToStaticMarkup(await Training());
@@ -122,7 +84,7 @@ describe("Training page", () => {
   });
 
   it("renders the active workout session", async () => {
-    mockFetchResponse({
+    sessionsServiceMock.getActiveWorkoutSession.mockResolvedValue({
       session: {
         id: "session_1",
         templateId: "template_1",

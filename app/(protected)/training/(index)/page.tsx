@@ -8,15 +8,13 @@ import {
   EmptyState,
   PageHeader,
 } from "@/app/components/ui";
-import { fetchProtectedApi } from "@/app/internal-api";
 import { workoutPlate } from "@/app/plates";
-import {
-  activeWorkoutSessionResponseSchema,
-  listWorkoutTemplatesResponseSchema,
-} from "@/lib/workouts/dtos";
+import { loadProtected } from "@/app/protected-data";
+import { getActiveWorkoutSession } from "@/lib/workouts/workout-sessions.service";
+import { listWorkoutTemplates } from "@/lib/workouts/workout-templates.service";
 
-import { StartWorkoutButton } from "../workouts/start-workout-button";
-import { TrainingClient } from "./training-client";
+import { StartWorkoutButton } from "../../workouts/start-workout-button";
+import { TrainingClient } from "../training-client";
 
 function waitingText(days?: number) {
   if (days === undefined) {
@@ -31,10 +29,7 @@ function waitingText(days?: number) {
 }
 
 async function StartWorkout() {
-  const { templates } = await fetchProtectedApi(
-    "/api/workout-templates",
-    listWorkoutTemplatesResponseSchema,
-  );
+  const { templates } = await loadProtected(listWorkoutTemplates());
   // The workout that has waited longest comes first, like the dashboard.
   const sorted = [...templates].sort((left, right) =>
     (left.lastPerformedAt ?? "").localeCompare(right.lastPerformedAt ?? ""),
@@ -99,10 +94,7 @@ async function StartWorkout() {
 }
 
 export default async function Training() {
-  const { session } = await fetchProtectedApi(
-    "/api/workout-sessions/active",
-    activeWorkoutSessionResponseSchema,
-  );
+  const { session } = await loadProtected(getActiveWorkoutSession());
 
   if (!session) {
     return StartWorkout();
