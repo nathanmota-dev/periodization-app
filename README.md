@@ -68,6 +68,13 @@ Aplicação web mobile-first para periodização e registro de treinos de força
 
 5. Abra [http://localhost:3000](http://localhost:3000).
 
+## Instalar como aplicativo
+
+- No Chrome ou Edge, use **Instalar aplicativo** no Perfil quando o navegador oferecer a instalação. A opção também fica no menu do navegador.
+- No iPhone ou iPad, abra o app no Safari, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**. Ative **Abrir como App da Web** se a opção aparecer.
+
+O PWA é ativado no build de produção em HTTPS ou em `localhost`. Para testar localmente, rode `npm run build` e `npm run start`. A tela de reconexão funciona após o primeiro acesso online. A consulta de treinos e o registro de séries exigem conexão.
+
 ## Comandos úteis
 
 ```bash

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0e0f11">
+    <meta name="robots" content="noindex">
+    <title>Sem conexão — Periodization Logbook</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        background: #0e0f11;
+        color: #f4f2ec;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        box-sizing: border-box;
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        padding: max(20px, env(safe-area-inset-top))
+          max(20px, env(safe-area-inset-right))
+          max(20px, env(safe-area-inset-bottom))
+          max(20px, env(safe-area-inset-left));
+        place-items: center;
+      }
+      main {
+        box-sizing: border-box;
+        width: min(100%, 28rem);
+        padding: 1.5rem;
+        border-radius: 24px;
+        background: #17181b;
+      }
+      h1 {
+        margin: 0;
+        font-size: 2rem;
+      }
+      p {
+        color: #b0b2b8;
+        line-height: 1.5;
+      }
+      a {
+        display: inline-grid;
+        min-height: 48px;
+        padding-inline: 1.25rem;
+        place-items: center;
+        border-radius: 999px;
+        background: #eceae4;
+        color: #16171a;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      a:focus-visible {
+        outline: 2px solid #f4f2ec;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sem conexão</h1>
+      <p>Reconecte-se à internet para acessar seus treinos e salvar suas séries.</p>
+      <a href="">Tentar novamente</a>
+    </main>
+  </body>
+</html>

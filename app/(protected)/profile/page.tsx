@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AppShell } from "@/app/components/app-shell";
 import { LogoutButton } from "@/app/components/logout-button";
+import { InstallApp } from "@/app/components/pwa";
 import { Card, Figure, PageHeader } from "@/app/components/ui";
 import { UserAvatar } from "@/app/components/user-avatar";
 import { loadProtected } from "@/app/protected-data";
@@ -66,6 +67,7 @@ export default async function Profile() {
               ))}
             </dl>
           </Card>
+          <InstallApp />
           <LogoutButton />
         </div>
       </div>
