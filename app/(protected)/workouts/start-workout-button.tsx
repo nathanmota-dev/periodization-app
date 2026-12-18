@@ -3,6 +3,7 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
+import { rememberActiveWorkout } from "@/app/active-workout";
 import { ConfirmDialog } from "@/app/components/dialog";
 import { Notice } from "@/app/components/ui";
 import {
@@ -49,11 +50,13 @@ export function StartWorkoutButton({
         });
 
         await parseApiResponse(response);
+        rememberActiveWorkout(true);
         router.push("/training");
       } catch (startError) {
         const parsedError = startError as ParsedApiError;
 
         if (parsedError.code === "WORKOUT_SESSION_ALREADY_IN_PROGRESS") {
+          rememberActiveWorkout(true);
           setHasActiveSession(true);
           return;
         }

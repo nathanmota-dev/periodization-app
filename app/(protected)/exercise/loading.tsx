@@ -1,9 +1,7 @@
-import {
-  Skeleton,
-  SkeletonRow,
-  SkeletonScreen,
-} from "@/app/components/skeleton";
+import { Skeleton, SkeletonScreen } from "@/app/components/skeleton";
 import { PageHeader } from "@/app/components/ui";
+
+import { ExerciseResultsSkeleton } from "./results-skeleton";
 
 export default function ExerciseLoading() {
   return (
@@ -15,12 +13,7 @@ export default function ExerciseLoading() {
           <Skeleton className="h-10 w-28 shrink-0" key={index} />
         ))}
       </div>
-      <Skeleton className="mt-6 h-5 w-28" />
-      <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 12 }, (_, index) => (
-          <SkeletonRow className="rounded-card bg-surface p-3" key={index} />
-        ))}
-      </div>
+      <ExerciseResultsSkeleton />
     </SkeletonScreen>
   );
 }

@@ -3,6 +3,11 @@ import Link from "next/link";
 
 import { AppShell } from "@/app/components/app-shell";
 import { SessionBar } from "@/app/components/charts";
+import {
+  FilterArea,
+  FilterResults,
+  Segmented,
+} from "@/app/components/filters";
 import { PlateChip } from "@/app/components/plate";
 import {
   buttonClass,
@@ -11,13 +16,14 @@ import {
   Figure,
   PageHeader,
   PrBadge,
-  Segmented,
 } from "@/app/components/ui";
 import { monthLabel } from "@/app/dates";
 import { workoutPlate } from "@/app/plates";
 import { loadProtected } from "@/app/protected-data";
 import type { ListWorkoutSessionsResponseDto } from "@/lib/workouts/dtos";
 import { listWorkoutSessions } from "@/lib/workouts/workout-sessions.service";
+
+import { HistoryResultsSkeleton } from "./results-skeleton";
 
 type HistoryPageSearchParams = Promise<{
   period?: string | string[];
@@ -118,73 +124,77 @@ export default async function History({
         title="Histórico"
       />
 
-      <Segmented
-        className="mt-6 sm:max-w-[440px]"
-        label="Período"
-        options={periods.map(({ label, value }) => ({
-          active: normalizedPeriod === value,
-          href: historyHref(value),
-          label,
-        }))}
-      />
+      <FilterArea>
+        <Segmented
+          className="mt-6 sm:max-w-[440px]"
+          label="Período"
+          options={periods.map(({ label, value }) => ({
+            active: normalizedPeriod === value,
+            href: historyHref(value),
+            label,
+          }))}
+        />
 
-      {data.sessions.length > 0 ? (
-        <>
-          <Card className="mt-3 grid gap-x-10 gap-y-7 p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
-            <div className="flex gap-9 lg:grid lg:gap-6 lg:pr-4">
-              <Figure
-                label={
-                  data.summary.workoutsInPeriod === 1 ? "treino" : "treinos"
-                }
-                value={data.summary.workoutsInPeriod}
-              />
-              <Figure
-                label="séries válidas"
-                value={data.summary.validSetsInPeriod}
-              />
-              <Figure
-                label={data.summary.prsInPeriod === 1 ? "recorde" : "recordes"}
-                value={data.summary.prsInPeriod}
-              />
-            </div>
-            <SessionBar
-              className="min-w-0"
-              sessions={[...data.sessions].reverse().map((session) => ({
-                color: sessionPlate(session),
-                dateLabel: session.dateLabel,
-                href: `/history/${session.id}`,
-                id: session.id,
-                name: session.templateName,
-                validSetCount: session.validSetCount,
-              }))}
-            />
-          </Card>
+        <FilterResults skeleton={<HistoryResultsSkeleton />}>
+          {data.sessions.length > 0 ? (
+            <>
+              <Card className="mt-3 grid gap-x-10 gap-y-7 p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
+                <div className="flex gap-9 lg:grid lg:gap-6 lg:pr-4">
+                  <Figure
+                    label={
+                      data.summary.workoutsInPeriod === 1 ? "treino" : "treinos"
+                    }
+                    value={data.summary.workoutsInPeriod}
+                  />
+                  <Figure
+                    label="séries válidas"
+                    value={data.summary.validSetsInPeriod}
+                  />
+                  <Figure
+                    label={data.summary.prsInPeriod === 1 ? "recorde" : "recordes"}
+                    value={data.summary.prsInPeriod}
+                  />
+                </div>
+                <SessionBar
+                  className="min-w-0"
+                  sessions={[...data.sessions].reverse().map((session) => ({
+                    color: sessionPlate(session),
+                    dateLabel: session.dateLabel,
+                    href: `/history/${session.id}`,
+                    id: session.id,
+                    name: session.templateName,
+                    validSetCount: session.validSetCount,
+                  }))}
+                />
+              </Card>
 
-          {groupByMonth(data.sessions).map(([month, sessions]) => (
-            <section className="mt-9" key={month}>
-              <h2 className="type-heading">{month}</h2>
-              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                {sessions.map((session) => (
-                  <SessionRow key={session.id} session={session} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </>
-      ) : (
-        <EmptyState
-          action={
-            <Link className={buttonClass()} href="/training">
-              Treinar agora
-            </Link>
-          }
-          className="mt-3"
-          title="Nenhum treino neste período"
-        >
-          Escolha um período maior ou finalize um treino para ele aparecer
-          aqui.
-        </EmptyState>
-      )}
+              {groupByMonth(data.sessions).map(([month, sessions]) => (
+                <section className="mt-9" key={month}>
+                  <h2 className="type-heading">{month}</h2>
+                  <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {sessions.map((session) => (
+                      <SessionRow key={session.id} session={session} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </>
+          ) : (
+            <EmptyState
+              action={
+                <Link className={buttonClass()} href="/training">
+                  Treinar agora
+                </Link>
+              }
+              className="mt-3"
+              title="Nenhum treino neste período"
+            >
+              Escolha um período maior ou finalize um treino para ele aparecer
+              aqui.
+            </EmptyState>
+          )}
+        </FilterResults>
+      </FilterArea>
     </AppShell>
   );
 }

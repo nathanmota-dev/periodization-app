@@ -4,13 +4,18 @@ import Link from "next/link";
 import { AppShell } from "@/app/components/app-shell";
 import { MuscleThumb } from "@/app/components/body-map";
 import { LineChart } from "@/app/components/charts";
+import {
+  FilterArea,
+  FilterResults,
+  Segmented,
+} from "@/app/components/filters";
 import { SetTypeBadge } from "@/app/components/set-type";
+import { Skeleton } from "@/app/components/skeleton";
 import {
   Card,
   Figure,
   iconButtonClass,
   PrBadge,
-  Segmented,
 } from "@/app/components/ui";
 import { displayTerm, musclePlate } from "@/app/plates";
 import { loadProtected } from "@/app/protected-data";
@@ -143,35 +148,43 @@ export default async function ExerciseProgressPage({
                   value={formatCompactVolumeKg(metrics.lastVolumeKg)}
                 />
               </div>
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="type-heading">Progressão</h2>
-                <Segmented
-                  className="bg-surface-2"
-                  label="Métrica"
-                  options={(["load", "volume"] as const).map((option) => ({
-                    active: metric === option,
-                    href: metricHref(exerciseId, option),
-                    label: option === "load" ? "Carga" : "Volume",
-                  }))}
-                />
-              </div>
-              {chartData.length > 0 ? (
-                <LineChart
-                  caption={
-                    metric === "volume"
-                      ? "Volume por sessão"
-                      : "Maior carga por sessão"
+              <FilterArea>
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="type-heading">Progressão</h2>
+                  <Segmented
+                    className="bg-surface-2"
+                    label="Métrica"
+                    options={(["load", "volume"] as const).map((option) => ({
+                      active: metric === option,
+                      href: metricHref(exerciseId, option),
+                      label: option === "load" ? "Carga" : "Volume",
+                    }))}
+                  />
+                </div>
+                <FilterResults
+                  skeleton={
+                    <Skeleton className="mt-4 h-[220px] rounded-tile!" />
                   }
-                  className="mt-4"
-                  data={chartData}
-                  format={metric === "volume" ? "volume" : "kg"}
-                  key={metric}
-                />
-              ) : (
-                <p className="mt-4 text-chalk-2">
-                  Conclua uma série válida para ver o gráfico.
-                </p>
-              )}
+                >
+                  {chartData.length > 0 ? (
+                    <LineChart
+                      caption={
+                        metric === "volume"
+                          ? "Volume por sessão"
+                          : "Maior carga por sessão"
+                      }
+                      className="mt-4"
+                      data={chartData}
+                      format={metric === "volume" ? "volume" : "kg"}
+                      key={metric}
+                    />
+                  ) : (
+                    <p className="mt-4 text-chalk-2">
+                      Conclua uma série válida para ver o gráfico.
+                    </p>
+                  )}
+                </FilterResults>
+              </FilterArea>
             </Card>
 
             <section>

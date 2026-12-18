@@ -1,6 +1,7 @@
 import { ArrowRight, Play, Plus } from "lucide-react";
 import Link from "next/link";
 
+import { RememberActiveWorkout } from "@/app/active-workout";
 import { AppShell } from "@/app/components/app-shell";
 import { Plate } from "@/app/components/plate";
 import { buttonClass, EmptyState, PageHeader } from "@/app/components/ui";
@@ -108,6 +109,7 @@ export default async function Workouts() {
 
   return (
     <AppShell active="workouts">
+      <RememberActiveWorkout active={activeSession !== null} />
       <PageHeader
         actions={
           <Link className={buttonClass()} href="/workouts/new">

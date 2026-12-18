@@ -1,6 +1,7 @@
 import { ArrowRight, ChartColumn, Play, Plus } from "lucide-react";
 import Link from "next/link";
 
+import { RememberActiveWorkout } from "@/app/active-workout";
 import { AppShell } from "@/app/components/app-shell";
 import { BodyMap, toIntensity } from "@/app/components/body-map";
 import { Plate, PlateChip } from "@/app/components/plate";
@@ -325,6 +326,7 @@ export default async function Dashboard() {
 
   return (
     <AppShell active="dashboard">
+      <RememberActiveWorkout active={active.session !== null} />
       <header className="flex items-center justify-between gap-4">
         <h1 className="type-title">
           {greeting(now)}, {dashboard.greetingName}

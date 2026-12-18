@@ -157,40 +157,6 @@ export function chipClass(active: boolean, className?: string) {
   );
 }
 
-export function Segmented({
-  className,
-  label,
-  options,
-}: {
-  className?: string;
-  label: string;
-  options: Array<{ active: boolean; href: string; label: string }>;
-}) {
-  return (
-    <nav
-      aria-label={label}
-      className={cn("flex rounded-full bg-surface p-1", className)}
-    >
-      {options.map((option) => (
-        <Link
-          aria-current={option.active ? "true" : undefined}
-          className={cn(
-            "flex h-10 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors",
-            option.active
-              ? "bg-surface-3 text-chalk"
-              : "text-chalk-3 hover:text-chalk",
-          )}
-          href={option.href}
-          key={option.href}
-          scroll={false}
-        >
-          {option.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 export function PrBadge({ children }: { children: ReactNode }) {
   return (
     <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-chalk px-2 text-xs font-bold whitespace-nowrap text-bg">

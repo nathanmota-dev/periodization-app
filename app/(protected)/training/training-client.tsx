@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { rememberActiveWorkout } from "@/app/active-workout";
 import { parseApiResponse, toUserMessage } from "@/app/client-api";
 import { MuscleThumb } from "@/app/components/body-map";
 import { ConfirmDialog, Dialog } from "@/app/components/dialog";
@@ -483,6 +484,8 @@ export function TrainingClient({
         `/api/workout-sessions/${session.id}/${action}`,
         "POST",
       )();
+
+      rememberActiveWorkout(false);
 
       if (action === "finish") {
         storeFinishedWorkoutSummary(session.id, result);

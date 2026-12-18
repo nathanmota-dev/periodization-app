@@ -1,6 +1,7 @@
 import { Play, Plus } from "lucide-react";
 import Link from "next/link";
 
+import { RememberActiveWorkout } from "@/app/active-workout";
 import { AppShell } from "@/app/components/app-shell";
 import { PlateChip } from "@/app/components/plate";
 import {
@@ -37,6 +38,7 @@ async function StartWorkout() {
 
   return (
     <AppShell active="training">
+      <RememberActiveWorkout active={false} />
       <PageHeader title="Qual é o treino de hoje?" />
 
       {sorted.length > 0 ? (
@@ -102,6 +104,7 @@ export default async function Training() {
 
   return (
     <AppShell active="training" focus>
+      <RememberActiveWorkout active />
       <TrainingClient initialSession={session} />
     </AppShell>
   );

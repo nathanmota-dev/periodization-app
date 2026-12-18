@@ -4,8 +4,14 @@ import Link from "next/link";
 import { AppShell } from "@/app/components/app-shell";
 import { MuscleThumb } from "@/app/components/body-map";
 import {
+  FilterArea,
+  FilterChip,
+  FilterForm,
+  FilterLink,
+  FilterResults,
+} from "@/app/components/filters";
+import {
   buttonClass,
-  chipClass,
   EmptyState,
   fieldClass,
   PageHeader,
@@ -14,7 +20,8 @@ import { displayTerm } from "@/app/plates";
 import { loadProtected } from "@/app/protected-data";
 import { listExercises } from "@/lib/exercises/exercises.service";
 
-import { ExerciseFavoriteButton } from "./exercise-favorite-button";
+import { ExerciseList } from "./exercise-list";
+import { ExerciseResultsSkeleton } from "./results-skeleton";
 
 type ExercisePageSearchParams = Promise<{
   q?: string | string[];
@@ -79,147 +86,121 @@ export default async function Exercise({
     <AppShell active="exercise">
       <PageHeader title="Exercícios" />
 
-      <form
-        action="/exercise"
-        className="relative mt-6 sm:max-w-[520px]"
-        role="search"
-      >
-        {muscleGroup ? (
-          <input name="muscleGroup" type="hidden" value={muscleGroup} />
-        ) : null}
-        {favorite ? <input name="favorite" type="hidden" value="true" /> : null}
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-chalk-3"
-          strokeWidth={1.75}
-        />
-        <input
-          aria-label="Buscar exercício"
-          className={`${fieldClass} h-14! rounded-full! pr-28 pl-13`}
-          defaultValue={q}
-          enterKeyHint="search"
-          key={q ?? ""}
-          name="q"
-          placeholder="Supino, agachamento, remada..."
-          type="search"
-        />
-        <button
-          className={buttonClass({
-            className: "absolute top-1/2 right-2 -translate-y-1/2",
-            size: "sm",
-          })}
-          type="submit"
+      <FilterArea>
+        <FilterForm
+          action="/exercise"
+          className="relative mt-6 sm:max-w-[520px]"
+          role="search"
         >
-          Buscar
-        </button>
-      </form>
-
-      <nav
-        aria-label="Filtrar por músculo"
-        className="no-scrollbar -mx-5 mt-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0"
-      >
-        <Link
-          className={chipClass(!muscleGroup && !favorite)}
-          href={exerciseHref({ q })}
-        >
-          Todos
-        </Link>
-        <Link
-          aria-current={favorite ? "true" : undefined}
-          className={chipClass(favorite)}
-          href={exerciseHref({
-            q,
-            muscleGroup,
-            favorite: !favorite || undefined,
-          })}
-        >
-          <Heart
+          {muscleGroup ? (
+            <input name="muscleGroup" type="hidden" value={muscleGroup} />
+          ) : null}
+          {favorite ? <input name="favorite" type="hidden" value="true" /> : null}
+          <Search
             aria-hidden="true"
-            className={favorite ? "size-4 fill-current" : "size-4"}
-            strokeWidth={2}
+            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-chalk-3"
+            strokeWidth={1.75}
           />
-          Favoritos
-        </Link>
-        {muscleGroups.map((group) => (
-          <Link
-            aria-current={muscleGroup === group ? "true" : undefined}
-            className={chipClass(muscleGroup === group, "pl-1.5")}
+          <input
+            aria-label="Buscar exercício"
+            className={`${fieldClass} h-14! rounded-full! pr-28 pl-13`}
+            defaultValue={q}
+            enterKeyHint="search"
+            key={q ?? ""}
+            name="q"
+            placeholder="Supino, agachamento, remada..."
+            type="search"
+          />
+          <button
+            className={buttonClass({
+              className: "absolute top-1/2 right-2 -translate-y-1/2",
+              size: "sm",
+            })}
+            type="submit"
+          >
+            Buscar
+          </button>
+        </FilterForm>
+
+        <nav
+          aria-label="Filtrar por músculo"
+          className="no-scrollbar -mx-5 mt-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0"
+        >
+          <FilterChip
+            active={!muscleGroup && !favorite}
+            href={exerciseHref({ q })}
+            params={{ favorite: null, muscleGroup: null }}
+          >
+            Todos
+          </FilterChip>
+          <FilterChip
+            active={favorite}
+            className="aria-[current=true]:[&_svg]:fill-current"
             href={exerciseHref({
               q,
-              muscleGroup: muscleGroup === group ? undefined : group,
-              favorite: favorite || undefined,
+              muscleGroup,
+              favorite: !favorite || undefined,
             })}
-            key={group}
+            params={{ favorite: "true" }}
           >
-            <MuscleThumb
-              className="size-7! rounded-full! bg-surface-3!"
-              muscleGroup={group}
-            />
-            {displayTerm(group)}
-          </Link>
-        ))}
-      </nav>
+            <Heart aria-hidden="true" className="size-4" strokeWidth={2} />
+            Favoritos
+          </FilterChip>
+          {muscleGroups.map((group) => (
+            <FilterChip
+              active={muscleGroup === group}
+              className="pl-1.5"
+              href={exerciseHref({
+                q,
+                muscleGroup: muscleGroup === group ? undefined : group,
+                favorite: favorite || undefined,
+              })}
+              key={group}
+              params={{ muscleGroup: group }}
+            >
+              <MuscleThumb
+                className="size-7! rounded-full! bg-surface-3!"
+                muscleGroup={group}
+              />
+              {displayTerm(group)}
+            </FilterChip>
+          ))}
+        </nav>
 
-      {count > 0 ? (
-        <>
-          <p className="mt-6 text-sm font-medium text-chalk-3">
-            {count} {count === 1 ? "exercício" : "exercícios"}
-          </p>
-          <ul className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {data.exercises.map((exercise) => (
-              <li
-                className="flex items-center rounded-card bg-surface pr-2 transition-colors hover:bg-surface-2"
-                key={exercise.id}
-              >
-                <Link
-                  className="flex min-w-0 flex-1 items-center gap-4 rounded-card p-3"
-                  href={`/progress/${exercise.id}`}
-                >
-                  <MuscleThumb muscleGroup={exercise.muscleGroup} />
-                  <div className="min-w-0">
-                    <h2 className="line-clamp-2 leading-snug font-bold">
-                      {exercise.name}
-                    </h2>
-                    <p className="mt-0.5 truncate text-[13px] text-chalk-3">
-                      {displayTerm(exercise.muscleGroup)}, {displayTerm(exercise.equipment).toLowerCase()}
-                      {exercise.source === "custom" ? ", criado por você" : ""}
-                    </p>
-                  </div>
-                </Link>
-                <ExerciseFavoriteButton
-                  exerciseId={exercise.id}
-                  exerciseName={exercise.name}
-                  isFavorite={exercise.isFavorite}
-                  key={`${exercise.id}-${exercise.isFavorite ? "fav" : "plain"}`}
-                />
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <EmptyState
-          action={
-            hasFilters ? (
-              <Link
-                className={buttonClass({ variant: "secondary" })}
-                href="/exercise"
-              >
-                Limpar filtros
-              </Link>
-            ) : undefined
-          }
-          className="mt-6"
-          title={
-            favorite && !q && !muscleGroup
-              ? "Nenhum favorito ainda"
-              : "Nenhum exercício encontrado"
-          }
-        >
-          {favorite && !q && !muscleGroup
-            ? "Toque no coração de um exercício para encontrá-lo aqui."
-            : "Tente outro nome ou remova um filtro."}
-        </EmptyState>
-      )}
+        <FilterResults skeleton={<ExerciseResultsSkeleton />}>
+          {count > 0 ? (
+            <>
+              <p className="mt-6 text-sm font-medium text-chalk-3">
+                {count} {count === 1 ? "exercício" : "exercícios"}
+              </p>
+              <ExerciseList exercises={data.exercises} />
+            </>
+          ) : (
+            <EmptyState
+              action={
+                hasFilters ? (
+                  <FilterLink
+                    className={buttonClass({ variant: "secondary" })}
+                    href="/exercise"
+                  >
+                    Limpar filtros
+                  </FilterLink>
+                ) : undefined
+              }
+              className="mt-6"
+              title={
+                favorite && !q && !muscleGroup
+                  ? "Nenhum favorito ainda"
+                  : "Nenhum exercício encontrado"
+              }
+            >
+              {favorite && !q && !muscleGroup
+                ? "Toque no coração de um exercício para encontrá-lo aqui."
+                : "Tente outro nome ou remova um filtro."}
+            </EmptyState>
+          )}
+        </FilterResults>
+      </FilterArea>
     </AppShell>
   );
 }

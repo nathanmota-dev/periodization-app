@@ -153,6 +153,9 @@ Toda tela que busca dados tem um `loading.tsx` com a mesma forma da página. Ao 
 tela, mude o esqueleto junto. Um `loading.tsx` também cobre as rotas filhas; por isso, a página que
 tem rotas filhas fica em um route group (`(index)` ou `(detail)`) com o seu esqueleto.
 
+Filtro que muda só a query string não dispara o `loading.tsx`. Nessas telas, `FilterArea` acende o
+filtro tocado na hora e `FilterResults` troca os resultados pelo esqueleto.
+
 ## 9. Gráficos
 
 - Uma série por gráfico, na cor da família do contexto.
@@ -184,6 +187,7 @@ Com `prefers-reduced-motion`, nada disso roda.
 | `components/body-map.tsx` | `BodyMap`, `MuscleThumb` |
 | `components/charts.tsx` | `LineChart`, `BarChart`, `SessionBar` |
 | `components/skeleton.tsx` | `Skeleton`, `SkeletonScreen` e blocos prontos para os `loading.tsx` |
+| `components/filters.tsx` | `FilterArea`, `FilterResults`, `Segmented`, `FilterChip`, `FilterForm`, `FilterLink` |
 | `components/dialog.tsx` | `Dialog`, `ConfirmDialog` (folha no celular, janela no desktop) |
 | `components/set-type.tsx` | Selo e seletor de tipo de série |
 | `training/rest-timer.tsx` | Contagem do descanso, fixa acima do botão de concluir série |
